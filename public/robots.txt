@@ -4,4 +4,4 @@ Disallow: /studio-mnhl
 Disallow: /studio-mnhl/
 Disallow: /api/admin/
 
-Sitemap: https://manaahel37.my.id/sitemap.xml
+Sitemap: https://manaahel.my.id/sitemap.xml

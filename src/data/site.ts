@@ -4,7 +4,7 @@ export const site = {
   generation: '37',
   year: '2026',
   code: '3726',
-  url: 'https://manaahel37.my.id',
+  url: 'https://manaahel.my.id',
   institution: "Ma'had Pondok Pesantren Al-Furqon Al-Islami",
   location: 'Sidayu, Gresik',
   mottoArHero: 'خَيْرُ النَّاسِ أَنْفَعُهُمْ لِلنَّاسِ',
