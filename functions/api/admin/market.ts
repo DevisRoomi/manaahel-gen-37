@@ -1,4 +1,10 @@
-import { isAuthenticatedAdmin, jsonResponse } from '../_auth';
+import {
+  isAuthenticatedAdmin,
+  isSafeHttpUrl,
+  isSameOrigin,
+  jsonResponse,
+  parseJsonBody,
+} from '../_auth';
 
 const CAT_LABELS: Record<string, string> = {
   apparel: 'Apparel',
@@ -18,12 +24,19 @@ export const onRequestGet: PagesFunction = async ({ request, env }) => {
 };
 
 export const onRequestPost: PagesFunction = async ({ request, env }) => {
+  if (!isSameOrigin(request)) {
+    return jsonResponse({ ok: false, error: 'Origin tidak diizinkan.' }, 403);
+  }
   if (!(await isAuthenticatedAdmin(request, env))) {
     return jsonResponse({ ok: false, error: 'Unauthorized' }, 401);
   }
   if (!env.DB) return jsonResponse({ ok: false, error: 'D1 tidak terhubung.' }, 503);
 
-  const body = (await request.json()) as Record<string, unknown>;
+  const body = await parseJsonBody<Record<string, unknown>>(request);
+  if (!body) {
+    return jsonResponse({ ok: false, error: 'Payload JSON tidak valid.' }, 400);
+  }
+
   const name = String(body.name || '').trim().slice(0, 120);
   const category = String(body.category || 'apparel').trim();
   const priceLabel = String(body.priceLabel || 'Rp 0').trim().slice(0, 40);
@@ -33,6 +46,9 @@ export const onRequestPost: PagesFunction = async ({ request, env }) => {
 
   if (!name || !CAT_LABELS[category] || !['available', 'preorder', 'soldout'].includes(status)) {
     return jsonResponse({ ok: false, error: 'Data produk tidak valid.' }, 400);
+  }
+  if (!isSafeHttpUrl(imageUrl, true)) {
+    return jsonResponse({ ok: false, error: 'URL gambar produk harus diawali https:// atau /.' }, 400);
   }
 
   const id = `prod-${Date.now()}-${crypto.randomUUID().slice(0, 5)}`;
@@ -49,6 +65,9 @@ export const onRequestPost: PagesFunction = async ({ request, env }) => {
 };
 
 export const onRequestDelete: PagesFunction = async ({ request, env }) => {
+  if (!isSameOrigin(request)) {
+    return jsonResponse({ ok: false, error: 'Origin tidak diizinkan.' }, 403);
+  }
   if (!(await isAuthenticatedAdmin(request, env))) {
     return jsonResponse({ ok: false, error: 'Unauthorized' }, 401);
   }

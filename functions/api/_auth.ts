@@ -14,6 +14,39 @@ export function jsonResponse(data: unknown, status = 200, extraHeaders?: Headers
   return new Response(JSON.stringify(data), { status, headers });
 }
 
+export async function parseJsonBody<T = Record<string, unknown>>(
+  request: Request
+): Promise<T | null> {
+  try {
+    const data = await request.json();
+    if (!data || typeof data !== 'object' || Array.isArray(data)) return null;
+    return data as T;
+  } catch {
+    return null;
+  }
+}
+
+export function isSafeHttpUrl(raw: string, allowRelative = false): boolean {
+  const trimmed = raw.trim();
+  if (!trimmed) return true;
+  if (allowRelative && /^\/(?!\/)/.test(trimmed)) return true;
+  return /^https?:\/\//i.test(trimmed);
+}
+
+/**
+ * Defense-in-depth CSRF check for mutating admin endpoints.
+ * Rejects requests whose Origin header does not match the request host.
+ */
+export function isSameOrigin(request: Request): boolean {
+  const origin = request.headers.get('origin');
+  if (!origin) return true;
+  try {
+    return new URL(origin).host === new URL(request.url).host;
+  } catch {
+    return false;
+  }
+}
+
 function toHex(buf: ArrayBuffer): string {
   return Array.from(new Uint8Array(buf))
     .map((b) => b.toString(16).padStart(2, '0'))
@@ -102,11 +135,8 @@ function readCookie(request: Request, name: string): string | null {
 }
 
 export async function isAuthenticatedAdmin(request: Request, env: CloudflareEnv): Promise<boolean> {
-  // Optional Cloudflare Zero Trust Access edge authentication
-  if (env.ALLOW_CF_ACCESS === '1' && request.headers.get('Cf-Access-Authenticated-User-Email')) {
-    return true;
-  }
-
+  // Note: Raw Cf-Access-Authenticated-User-Email header bypass intentionally disabled
+  // until cryptographic Cf-Access-Jwt-Assertion JWKS verification is configured.
   const secret = env.SESSION_SECRET || env.ADMIN_PASSWORD_HASH || env.ADMIN_PASSWORD;
   if (!secret) return false;
 
@@ -124,16 +154,47 @@ export async function isAuthenticatedAdmin(request: Request, env: CloudflareEnv)
   return constantTimeEqual(parts[3], expectedSig);
 }
 
-export function decodeBase64DataUrl(dataUrl: string): { bytes: Uint8Array; contentType: string } | null {
+/**
+ * Decodes a base64 image Data URL with strict magic-byte signature verification
+ * (PNG, JPEG, WEBP) and a 1.2 MB payload cap to protect R2 free quota.
+ */
+export function decodeBase64DataUrl(
+  dataUrl: string
+): { bytes: Uint8Array; contentType: 'image/webp' | 'image/png' | 'image/jpeg'; ext: 'webp' | 'png' | 'jpg' } | null {
   const match = dataUrl.match(/^data:(image\/(?:webp|jpeg|png));base64,([A-Za-z0-9+/=]+)$/);
   if (!match) return null;
-  const contentType = match[1];
-  const bin = atob(match[2]);
+
+  let bin: string;
+  try {
+    bin = atob(match[2]);
+  } catch {
+    return null;
+  }
+
   const bytes = new Uint8Array(bin.length);
   for (let i = 0; i < bin.length; i++) {
     bytes[i] = bin.charCodeAt(i);
   }
-  // Cap at 1.2 MB to stay fast & protect R2 free quota
-  if (bytes.byteLength > 1_200_000) return null;
-  return { bytes, contentType };
+
+  // Cap at 1.2 MB and reject trivially tiny payloads
+  if (bytes.byteLength < 12 || bytes.byteLength > 1_200_000) return null;
+
+  // Magic-byte signature check (never trust client-supplied MIME header alone)
+  const isPng =
+    bytes[0] === 0x89 && bytes[1] === 0x50 && bytes[2] === 0x4e && bytes[3] === 0x47;
+  const isJpg = bytes[0] === 0xff && bytes[1] === 0xd8 && bytes[2] === 0xff;
+  const isWebp =
+    bytes[0] === 0x52 &&
+    bytes[1] === 0x49 &&
+    bytes[2] === 0x46 &&
+    bytes[3] === 0x46 &&
+    bytes[8] === 0x57 &&
+    bytes[9] === 0x45 &&
+    bytes[10] === 0x42 &&
+    bytes[11] === 0x50;
+
+  if (isWebp) return { bytes, contentType: 'image/webp', ext: 'webp' };
+  if (isPng) return { bytes, contentType: 'image/png', ext: 'png' };
+  if (isJpg) return { bytes, contentType: 'image/jpeg', ext: 'jpg' };
+  return null;
 }

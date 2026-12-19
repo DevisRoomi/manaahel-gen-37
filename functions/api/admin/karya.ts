@@ -1,4 +1,4 @@
-import { isAuthenticatedAdmin, jsonResponse } from '../_auth';
+import { isAuthenticatedAdmin, isSameOrigin, jsonResponse, parseJsonBody } from '../_auth';
 
 export const onRequestGet: PagesFunction = async ({ request, env }) => {
   if (!(await isAuthenticatedAdmin(request, env))) {
@@ -14,12 +14,17 @@ export const onRequestGet: PagesFunction = async ({ request, env }) => {
 };
 
 export const onRequestPatch: PagesFunction = async ({ request, env }) => {
+  if (!isSameOrigin(request)) {
+    return jsonResponse({ ok: false, error: 'Origin tidak diizinkan.' }, 403);
+  }
   if (!(await isAuthenticatedAdmin(request, env))) {
     return jsonResponse({ ok: false, error: 'Unauthorized' }, 401);
   }
   if (!env.DB) return jsonResponse({ ok: false, error: 'D1 tidak terhubung.' }, 503);
 
-  const body = (await request.json()) as { id?: string; status?: string };
+  const body = await parseJsonBody<{ id?: string; status?: string }>(request);
+  if (!body) return jsonResponse({ ok: false, error: 'Payload JSON tidak valid.' }, 400);
+
   const id = String(body.id || '').trim();
   const status = String(body.status || '').trim();
   if (!id || !['pending', 'approved', 'rejected'].includes(status)) {
@@ -36,6 +41,9 @@ export const onRequestPatch: PagesFunction = async ({ request, env }) => {
 };
 
 export const onRequestDelete: PagesFunction = async ({ request, env }) => {
+  if (!isSameOrigin(request)) {
+    return jsonResponse({ ok: false, error: 'Origin tidak diizinkan.' }, 403);
+  }
   if (!(await isAuthenticatedAdmin(request, env))) {
     return jsonResponse({ ok: false, error: 'Unauthorized' }, 401);
   }

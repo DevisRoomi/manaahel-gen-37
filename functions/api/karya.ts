@@ -1,4 +1,4 @@
-import { decodeBase64DataUrl, jsonResponse } from './_auth';
+import { decodeBase64DataUrl, isSafeHttpUrl, jsonResponse, parseJsonBody } from './_auth';
 
 const CATEGORY_LABELS: Record<string, string> = {
   desain: 'Desain',
@@ -32,11 +32,14 @@ export const onRequestPost: PagesFunction = async ({ request, env }) => {
     );
   }
 
-  let body: Record<string, unknown>;
-  try {
-    body = (await request.json()) as Record<string, unknown>;
-  } catch {
+  const body = await parseJsonBody<Record<string, unknown>>(request);
+  if (!body) {
     return jsonResponse({ ok: false, error: 'Payload JSON tidak valid.' }, 400);
+  }
+
+  // Silent honeypot trap for automated spam bots (must stay empty for real humans)
+  if (String(body.website || body.company || '').trim().length > 0) {
+    return jsonResponse({ ok: true, id: 'ok', code: 'MNHL-OK', status: 'approved' }, 201);
   }
 
   const title = String(body.title || '').trim().slice(0, 120);
@@ -53,7 +56,7 @@ export const onRequestPost: PagesFunction = async ({ request, env }) => {
   if (!CATEGORY_LABELS[category]) {
     return jsonResponse({ ok: false, error: 'Kategori karya tidak dikenali.' }, 400);
   }
-  if (externalUrl && !/^https?:\/\//i.test(externalUrl)) {
+  if (externalUrl && !isSafeHttpUrl(externalUrl, false)) {
     return jsonResponse({ ok: false, error: 'Tautan eksternal harus diawali https://.' }, 400);
   }
 
@@ -67,8 +70,7 @@ export const onRequestPost: PagesFunction = async ({ request, env }) => {
     if (!decoded) {
       return jsonResponse({ ok: false, error: 'Format gambar tidak valid atau melebihi 1.2 MB.' }, 400);
     }
-    const ext = decoded.contentType === 'image/png' ? 'png' : decoded.contentType === 'image/jpeg' ? 'jpg' : 'webp';
-    mediaKey = `karya/${id}.${ext}`;
+    mediaKey = `karya/${id}.${decoded.ext}`;
     await env.MEDIA_BUCKET.put(mediaKey, decoded.bytes, {
       httpMetadata: {
         contentType: decoded.contentType,
@@ -79,25 +81,33 @@ export const onRequestPost: PagesFunction = async ({ request, env }) => {
   }
 
   // Open community publishing: publish immediately ('approved'); admins remove violating entries in /studio-mnhl
-  await env.DB.prepare(
-    `INSERT INTO karya_submissions
-      (id, code, title, author_name, category, category_label, summary, body, external_url, media_key, media_url, status)
-     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'approved')`
-  )
-    .bind(
-      id,
-      code,
-      title,
-      author,
-      category,
-      CATEGORY_LABELS[category],
-      summary,
-      content || null,
-      externalUrl || null,
-      mediaKey,
-      mediaUrl
+  try {
+    await env.DB.prepare(
+      `INSERT INTO karya_submissions
+        (id, code, title, author_name, category, category_label, summary, body, external_url, media_key, media_url, status)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'approved')`
     )
-    .run();
+      .bind(
+        id,
+        code,
+        title,
+        author,
+        category,
+        CATEGORY_LABELS[category],
+        summary,
+        content || null,
+        externalUrl || null,
+        mediaKey,
+        mediaUrl
+      )
+      .run();
+  } catch {
+    // Rollback R2 object to prevent orphan quota leaks
+    if (mediaKey && env.MEDIA_BUCKET) {
+      await env.MEDIA_BUCKET.delete(mediaKey).catch(() => {});
+    }
+    return jsonResponse({ ok: false, error: 'Gagal menyimpan karya ke database.' }, 500);
+  }
 
   return jsonResponse({ ok: true, id, code, status: 'approved', mediaUrl }, 201);
 };

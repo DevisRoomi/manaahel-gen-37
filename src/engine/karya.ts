@@ -2,6 +2,7 @@ import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { KARYA_WORKS, type KaryaCategory, type KaryaItem } from '../data/karya';
 import { startScroll, stopScroll } from './scroll';
+import { syncPublicCms } from './cms-sync';
 
 const PENDING_STORAGE_KEY = 'mnhl_karya_pending_v1';
 let karyaAbort: AbortController | null = null;
@@ -331,12 +332,16 @@ export function initKarya(): void {
     async (e) => {
       e.preventDefault();
       if (!form) return;
+      const submitBtn = form.querySelector<HTMLButtonElement>('button[type="submit"]');
+      if (submitBtn?.disabled) return;
+
       const fd = new FormData(form);
       const creator = String(fd.get('creator') || '').trim();
       const title = String(fd.get('title') || '').trim();
       const category = (String(fd.get('category') || 'desain') as KaryaCategory) || 'desain';
       const summary = String(fd.get('summary') || '').trim();
       const externalUrl = String(fd.get('externalUrl') || '').trim();
+      const website = String(fd.get('website') || '').trim();
 
       if (!creator || !title || !summary) {
         if (statusEl) {
@@ -345,6 +350,7 @@ export function initKarya(): void {
         return;
       }
 
+      if (submitBtn) submitBtn.disabled = true;
       if (statusEl) statusEl.textContent = 'Menerbitkan karya langsung ke pameran...';
 
       const payload = {
@@ -356,6 +362,7 @@ export function initKarya(): void {
         externalUrl: externalUrl || undefined,
         image: compressedPreviewUrl || undefined,
         imageDataUrl: compressedPreviewUrl || undefined,
+        website,
       };
 
       let mode: 'api' | 'local' = 'local';
@@ -368,24 +375,29 @@ export function initKarya(): void {
         if (res.ok) mode = 'api';
       } catch {
         mode = 'local';
+      } finally {
+        if (submitBtn) submitBtn.disabled = false;
       }
 
-      const nextItem: PendingSubmission = {
-        id: `karya-${Date.now()}`,
-        creator,
-        title,
-        category,
-        categoryLabel: CAT_LABELS[category] || 'Karya',
-        summary,
-        externalUrl: externalUrl || undefined,
-        previewDataUrl: compressedPreviewUrl || undefined,
-        createdAt: new Date().toISOString(),
-        mode,
-      };
-
-      const existing = readPending();
-      writePending([{ ...nextItem, status: 'approved' } as PendingSubmission, ...existing]);
-      renderPending();
+      if (mode === 'api') {
+        void syncPublicCms();
+      } else {
+        const nextItem: PendingSubmission = {
+          id: `karya-${Date.now()}`,
+          creator,
+          title,
+          category,
+          categoryLabel: CAT_LABELS[category] || 'Karya',
+          summary,
+          externalUrl: externalUrl || undefined,
+          previewDataUrl: compressedPreviewUrl || undefined,
+          createdAt: new Date().toISOString(),
+          mode,
+        };
+        const existing = readPending();
+        writePending([{ ...nextItem, status: 'approved' } as PendingSubmission, ...existing]);
+        renderPending();
+      }
 
       form.reset();
       compressedPreviewUrl = '';
@@ -403,7 +415,11 @@ export function initKarya(): void {
 
       window.setTimeout(() => {
         closeAllDrawers();
-        pendingSection?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        if (mode === 'local') {
+          pendingSection?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        } else {
+          document.querySelector('[data-karya-grid]')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
       }, 900);
     },
     { signal }

@@ -1012,7 +1012,9 @@ export function initAdmin(): void {
     'click',
     async () => {
       if (mode === 'api') {
-        await fetch('/api/admin/logout', { method: 'POST' }).catch(() => {});
+        await fetch('/api/admin/logout', { method: 'POST' }).catch((err) => {
+          console.warn('Gagal menghubungi endpoint logout:', err);
+        });
       }
       enterGate();
     },

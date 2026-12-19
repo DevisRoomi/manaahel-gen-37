@@ -1,4 +1,10 @@
-import { isAuthenticatedAdmin, jsonResponse } from '../_auth';
+import {
+  isAuthenticatedAdmin,
+  isSafeHttpUrl,
+  isSameOrigin,
+  jsonResponse,
+  parseJsonBody,
+} from '../_auth';
 
 const CAT_LABELS: Record<string, string> = {
   penting: 'Penting',
@@ -19,12 +25,19 @@ export const onRequestGet: PagesFunction = async ({ request, env }) => {
 };
 
 export const onRequestPost: PagesFunction = async ({ request, env }) => {
+  if (!isSameOrigin(request)) {
+    return jsonResponse({ ok: false, error: 'Origin tidak diizinkan.' }, 403);
+  }
   if (!(await isAuthenticatedAdmin(request, env))) {
     return jsonResponse({ ok: false, error: 'Unauthorized' }, 401);
   }
   if (!env.DB) return jsonResponse({ ok: false, error: 'D1 tidak terhubung.' }, 503);
 
-  const body = (await request.json()) as Record<string, unknown>;
+  const body = await parseJsonBody<Record<string, unknown>>(request);
+  if (!body) {
+    return jsonResponse({ ok: false, error: 'Payload JSON tidak valid.' }, 400);
+  }
+
   const title = String(body.title || '').trim().slice(0, 140);
   const category = String(body.category || 'penting').trim();
   const summary = String(body.summary || '').trim().slice(0, 360);
@@ -38,6 +51,9 @@ export const onRequestPost: PagesFunction = async ({ request, env }) => {
 
   if (!title || !summary || !CAT_LABELS[category]) {
     return jsonResponse({ ok: false, error: 'Judul, ringkasan, dan kategori wajib diisi.' }, 400);
+  }
+  if (ctaUrl && !isSafeHttpUrl(ctaUrl, true)) {
+    return jsonResponse({ ok: false, error: 'URL tautan harus diawali https:// atau /.' }, 400);
   }
 
   const id = `info-${Date.now()}-${crypto.randomUUID().slice(0, 5)}`;
@@ -71,6 +87,9 @@ export const onRequestPost: PagesFunction = async ({ request, env }) => {
 };
 
 export const onRequestDelete: PagesFunction = async ({ request, env }) => {
+  if (!isSameOrigin(request)) {
+    return jsonResponse({ ok: false, error: 'Origin tidak diizinkan.' }, 403);
+  }
   if (!(await isAuthenticatedAdmin(request, env))) {
     return jsonResponse({ ok: false, error: 'Unauthorized' }, 401);
   }

@@ -163,10 +163,20 @@ async function hydrateInfoPage(settings: CmsSettingsBundle): Promise<void> {
     const article = document.createElement('article');
     article.className = 'announce-card';
     article.dataset.cmsInjected = 'info';
-    const bodyLines = String(post.body || '')
-      .split(/\n+/)
-      .map((s) => s.trim())
-      .filter(Boolean);
+    let bodyLines: string[] = [];
+    if (typeof post.body_json === 'string') {
+      try {
+        const parsed = JSON.parse(post.body_json);
+        if (Array.isArray(parsed)) bodyLines = parsed.map((x) => String(x || '').trim()).filter(Boolean);
+      } catch {
+        bodyLines = [];
+      }
+    } else if (post.body) {
+      bodyLines = String(post.body)
+        .split(/\n+/)
+        .map((s) => s.trim())
+        .filter(Boolean);
+    }
     const ctaUrl = safeUrl(String(post.cta_url || post.ctaUrl || ''));
     const ctaLabel = String(post.cta_label || post.ctaLabel || 'Buka Tautan');
     article.innerHTML = `
@@ -206,20 +216,26 @@ async function hydrateMarketPage(settings: CmsSettingsBundle): Promise<void> {
     article.dataset.productCard = '';
     article.dataset.category = String(it.category || 'apparel');
     article.dataset.cmsInjected = 'market';
+    const title = String(it.name || '');
+    const price = String(it.price_label || it.priceLabel || '');
+    const waHref = `https://api.whatsapp.com/send?text=${encodeURIComponent(`Assalamu'alaikum, saya tertarik dengan produk Manaahel Market: ${title} (${price}).`)}`;
     article.innerHTML = `
       <div class="lookbook-card__media-wrap">
-        <div class="lookbook-card__media">
-          <img src="${esc(imgUrl)}" alt="${esc(String(it.name || ''))}" class="lookbook-card__img" loading="lazy" />
-        </div>
+        <a href="${esc(waHref)}" target="_blank" rel="noopener noreferrer" class="lookbook-card__media" aria-label="Pesan ${esc(title)} via WhatsApp">
+          <img src="${esc(imgUrl)}" alt="${esc(title)}" class="lookbook-card__img" loading="lazy" />
+        </a>
         <span class="lookbook-card__badge tabular">${esc(String(it.badge || 'Official Drop'))}</span>
       </div>
       <div class="lookbook-card__body">
         <div class="lookbook-card__top">
           <span class="lookbook-card__code tabular">${esc(String(it.code || 'MNHL'))}</span>
-          <span class="lookbook-card__price tabular">${esc(String(it.price_label || it.priceLabel || ''))}</span>
+          <span class="lookbook-card__price tabular">${esc(price)}</span>
         </div>
-        <h2 class="lookbook-card__title">${esc(String(it.name || ''))}</h2>
+        <h2 class="lookbook-card__title">${esc(title)}</h2>
         <p class="lookbook-card__sub">${esc(String(it.description || ''))}</p>
+        <div class="lookbook-card__foot">
+          <a href="${esc(waHref)}" target="_blank" rel="noopener noreferrer" class="zoom-pill is-active">Tanya via WhatsApp ↗</a>
+        </div>
       </div>
     `;
     frag.appendChild(article);
@@ -249,8 +265,9 @@ async function hydrateKaryaPage(settings: CmsSettingsBundle): Promise<void> {
     article.dataset.karyaCard = '';
     article.dataset.category = String(w.category || 'tulisan');
     article.dataset.cmsInjected = 'karya';
+    const extUrl = safeUrl(String(w.external_url || w.externalUrl || ''));
     article.innerHTML = `
-      ${imgUrl ? `<div class="karya-card__media"><img src="${esc(imgUrl)}" alt="${esc(String(w.title || ''))}" class="karya-card__img" loading="lazy" /></div>` : ''}
+      ${imgUrl ? `<a href="${esc(imgUrl)}" target="_blank" rel="noopener noreferrer" class="karya-card__media" aria-label="Buka gambar penuh ${esc(String(w.title || ''))}"><img src="${esc(imgUrl)}" alt="${esc(String(w.title || ''))}" class="karya-card__img" loading="lazy" /></a>` : ''}
       <div class="karya-card__body">
         <div class="karya-card__meta">
           <span class="karya-card__cat tabular">${esc(String(w.category_label || w.categoryLabel || 'Karya'))}</span>
@@ -259,6 +276,7 @@ async function hydrateKaryaPage(settings: CmsSettingsBundle): Promise<void> {
         <h2 class="karya-card__title">${esc(String(w.title || ''))}</h2>
         <p class="karya-card__creator">Oleh ${esc(String(w.author_name || w.author || 'Anggota 3726'))}</p>
         <p class="karya-card__summary">${esc(String(w.summary || ''))}</p>
+        ${extUrl ? `<div class="karya-card__foot"><a href="${esc(extUrl)}" target="_blank" rel="noopener noreferrer" class="u-draw">Buka Tautan Karya ↗</a></div>` : ''}
       </div>
     `;
     frag.appendChild(article);
@@ -301,11 +319,12 @@ async function hydrateGalleryPage(settings: CmsSettingsBundle): Promise<void> {
     fig.className = 'galeri-plate';
     fig.dataset.cmsInjected = 'gallery';
     fig.dataset.category = String(p.category || 'kebersamaan');
+    const fullSrc = safeUrl(String(p.src || src));
     fig.innerHTML = `
-      <div class="galeri-plate__btn">
+      <a href="${esc(fullSrc)}" target="_blank" rel="noopener noreferrer" class="galeri-plate__btn" aria-label="Buka foto penuh ${esc(String(p.title || ''))}">
         <img src="${esc(src)}" alt="${esc(String(p.title || ''))}" class="galeri-plate__img" loading="lazy" />
         <span class="galeri-plate__notch tabular">${esc(String(p.code || 'MNHL-R'))}</span>
-      </div>
+      </a>
       <figcaption class="galeri-plate__cap">
         <span class="galeri-plate__title">${esc(String(p.title || ''))}</span>
         <span class="galeri-plate__meta tabular">${esc(String(p.category_label || 'Tambahan'))}</span>

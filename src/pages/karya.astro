@@ -219,6 +219,11 @@ import { MEMBERS } from '../data/members';
       </p>
 
       <form class="karya-form" data-karya-form novalidate>
+        {/* Silent anti-spam honeypot field for automated bots */}
+        <div class="sr-only" aria-hidden="true">
+          <label for="karya-website-hp">Jangan isi kolom ini</label>
+          <input id="karya-website-hp" name="website" type="text" tabindex="-1" autocomplete="off" />
+        </div>
         <div class="karya-field">
           <label for="karya-creator">Nama Lengkap Anggota</label>
           <input

@@ -1,4 +1,4 @@
-import { isAuthenticatedAdmin, jsonResponse } from '../_auth';
+import { isAuthenticatedAdmin, isSameOrigin, jsonResponse, parseJsonBody } from '../_auth';
 
 const ALLOWED_KEYS = new Set(['site', 'academy', 'members', 'hidden_ids', 'gallery_overrides']);
 
@@ -24,14 +24,15 @@ export const onRequestGet: PagesFunction = async ({ request, env }) => {
 };
 
 export const onRequestPut: PagesFunction = async ({ request, env }) => {
+  if (!isSameOrigin(request)) {
+    return jsonResponse({ ok: false, error: 'Origin tidak diizinkan.' }, 403);
+  }
   const authed = await isAuthenticatedAdmin(request, env);
   if (!authed) return jsonResponse({ ok: false, error: 'Unauthorized' }, 401);
   if (!env.DB) return jsonResponse({ ok: false, error: 'Database D1 belum terhubung.' }, 503);
 
-  let body: { key?: string; value?: unknown };
-  try {
-    body = (await request.json()) as { key?: string; value?: unknown };
-  } catch {
+  const body = await parseJsonBody<{ key?: string; value?: unknown }>(request);
+  if (!body) {
     return jsonResponse({ ok: false, error: 'Payload JSON tidak valid.' }, 400);
   }
 
