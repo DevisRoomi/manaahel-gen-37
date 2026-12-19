@@ -10,10 +10,11 @@ binding = "DB"
 database_name = "manaahel-db"
 database_id = "9f3800f4-3590-449c-9b16-0628d005ee77"
 
-# Bind Cloudflare R2 Bucket for free Karya & Galeri uploads (Create via: wrangler r2 bucket create manaahel-media)
-[[r2_buckets]]
-binding = "MEDIA_BUCKET"
-bucket_name = "manaahel-media"
+# Optional R2 Bucket binding for Karya & Galeri media uploads
+# (Uncomment after activating Cloudflare R2 free tier and running: wrangler r2 bucket create manaahel-media)
+# [[r2_buckets]]
+# binding = "MEDIA_BUCKET"
+# bucket_name = "manaahel-media"
 
 # Set secrets via Cloudflare Dashboard (Pages -> Settings -> Environment Variables) or CLI:
 #   wrangler pages secret put ADMIN_PASSWORD
