@@ -2037,6 +2037,37 @@ body[data-page-theme='obsidian'] {
   gap: 0.65rem;
 }
 
+.site-footer__meta {
+  display: inline-flex;
+  align-items: center;
+  gap: 1.1rem;
+}
+
+.site-footer__studio {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.32rem;
+  padding: 0.28rem 0.62rem;
+  border-radius: 999px;
+  border: 1px solid rgba(246, 246, 243, 0.14);
+  color: #9ba3b2;
+  font-size: 0.68rem;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  text-decoration: none;
+  transition: color 0.25s ease, border-color 0.25s ease, background-color 0.25s ease;
+}
+
+@media (hover: hover) {
+  .site-footer__studio:hover,
+  .site-footer__studio:focus-visible {
+    color: #d4af62;
+    border-color: rgba(212, 175, 98, 0.55);
+    background-color: rgba(212, 175, 98, 0.08);
+  }
+}
+
 .site-footer__institution img {
   width: 26px;
   height: auto;
@@ -5270,4 +5301,40 @@ body[data-page-theme='obsidian'] {
   border: 1px dashed rgba(242, 240, 234, 0.18);
   font-size: var(--t-s);
   color: rgba(242, 240, 234, 0.66);
+}
+
+.studio-search-inline {
+  margin-bottom: 0.9rem;
+}
+
+.studio-list--mt {
+  margin-top: 1.25rem;
+}
+
+.studio-list--scroll {
+  max-height: 460px;
+  overflow-y: auto;
+  padding-right: 0.25rem;
+}
+
+.studio-item.is-hidden-item {
+  opacity: 0.45;
+  border-style: dashed;
+}
+
+.studio-item--col {
+  flex-direction: column;
+  align-items: stretch;
+}
+
+.studio-curriculum-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 1rem;
+}
+
+@media (min-width: 900px) {
+  .studio-curriculum-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 }

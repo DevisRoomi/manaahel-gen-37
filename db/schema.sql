@@ -75,3 +75,11 @@ CREATE TABLE IF NOT EXISTS gallery_uploads (
 );
 
 CREATE INDEX IF NOT EXISTS idx_gallery_created ON gallery_uploads (created_at DESC);
+
+-- Flexible CMS key-value store for full site editing from /studio-mnhl:
+-- keys: 'site', 'academy', 'members', 'hidden_ids', 'gallery_overrides'
+CREATE TABLE IF NOT EXISTS site_settings (
+  key TEXT PRIMARY KEY,
+  value_json TEXT NOT NULL,
+  updated_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%SZ', 'now'))
+);

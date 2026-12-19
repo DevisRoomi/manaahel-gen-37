@@ -321,7 +321,7 @@ export function initGallery(): void {
       const idx = Number(el.dataset.photoIdx || 0);
       const catOk = activeCategory === 'all' || el.dataset.category === activeCategory;
       const textOk = !q || (el.dataset.searchText || '').includes(q);
-      const match = catOk && textOk;
+      const match = el.dataset.cmsHidden !== '1' && catOk && textOk;
       if (match) {
         matchingIndices.push(idx);
         const pos = matchingIndices.length - 1;

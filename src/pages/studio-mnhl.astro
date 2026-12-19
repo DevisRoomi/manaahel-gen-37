@@ -5,6 +5,9 @@ import { MARKET_PRODUCTS } from '../data/market';
 import { ANNOUNCEMENTS } from '../data/info';
 import { KARYA_WORKS } from '../data/karya';
 import { GALLERY_PHOTOS } from '../data/gallery';
+import { MEMBERS } from '../data/members';
+import { site } from '../data/site';
+import { academy } from '../data/academy';
 ---
 
 <Base
@@ -100,6 +103,10 @@ import { GALLERY_PHOTOS } from '../data/gallery';
             <span class="studio-stat__label tabular">FOTO GALERI</span>
             <strong class="studio-stat__val tabular" data-stat-galeri>{GALLERY_PHOTOS.length}</strong>
           </div>
+          <div class="studio-stat">
+            <span class="studio-stat__label tabular">ANGGOTA</span>
+            <strong class="studio-stat__val tabular" data-stat-members>{MEMBERS.length}</strong>
+          </div>
         </div>
 
         {/* Workspace Navigation Tabs */}
@@ -112,6 +119,15 @@ import { GALLERY_PHOTOS } from '../data/gallery';
             data-studio-tab="karya"
           >
             Moderasi Karya
+          </button>
+          <button
+            type="button"
+            role="tab"
+            class="studio-tab"
+            aria-selected="false"
+            data-studio-tab="galeri"
+          >
+            Kelola Galeri
           </button>
           <button
             type="button"
@@ -136,9 +152,27 @@ import { GALLERY_PHOTOS } from '../data/gallery';
             role="tab"
             class="studio-tab"
             aria-selected="false"
-            data-studio-tab="galeri"
+            data-studio-tab="site"
           >
-            Unggah Foto R2
+            Homepage & Tautan
+          </button>
+          <button
+            type="button"
+            role="tab"
+            class="studio-tab"
+            aria-selected="false"
+            data-studio-tab="academy"
+          >
+            Academy
+          </button>
+          <button
+            type="button"
+            role="tab"
+            class="studio-tab"
+            aria-selected="false"
+            data-studio-tab="members"
+          >
+            203 Nama
           </button>
         </div>
 
@@ -324,8 +358,171 @@ import { GALLERY_PHOTOS } from '../data/gallery';
             </form>
 
             <div class="studio-card">
-              <h3 class="studio-subhead">Unggahan Dinamis Cloudflare R2</h3>
+              <h3 class="studio-subhead">Unggahan Dinamis & Edit 151 Foto Galeri</h3>
+              <label class="studio-field studio-search-inline">
+                <span class="sr-only">Cari foto galeri</span>
+                <input type="search" placeholder="Cari foto (kode / judul / lokasi)..." data-galeri-admin-search />
+              </label>
               <div class="studio-list" data-galeri-list></div>
+              <div class="studio-list studio-list--mt" data-galeri-static-list></div>
+            </div>
+          </div>
+        </section>
+
+        {/* TAB 05: HOMEPAGE & TAUTAN */}
+        <section class="studio-panel" data-studio-panel="site" hidden>
+          <form class="studio-card studio-form" data-site-form>
+            <h2 class="studio-panel__title">Homepage, Semboyan & Tautan Resmi</h2>
+            <p class="studio-panel__desc">
+              Ubah teks utama beranda dan link eksternal (Instagram, Google Drive, Nextcloud) tanpa menyentuh kode.
+            </p>
+
+            <div class="studio-row-2">
+              <label class="studio-field">
+                <span>Nama Lembaga</span>
+                <input type="text" name="institution" value={site.institution} />
+              </label>
+              <label class="studio-field">
+                <span>Lokasi</span>
+                <input type="text" name="location" value={site.location} />
+              </label>
+            </div>
+
+            <label class="studio-field">
+              <span>Hadits Hero (Arab)</span>
+              <input type="text" name="mottoArHero" dir="rtl" value={site.mottoArHero} />
+            </label>
+            <div class="studio-row-2">
+              <label class="studio-field">
+                <span>Arti Hadits Hero</span>
+                <input type="text" name="mottoIdHero" value={site.mottoIdHero} />
+              </label>
+              <label class="studio-field">
+                <span>Sumber / Perawi</span>
+                <input type="text" name="mottoSourceHero" value={site.mottoSourceHero} />
+              </label>
+            </div>
+
+            <label class="studio-field">
+              <span>Semboyan Identitas (Arab)</span>
+              <input type="text" name="mottoArIdentity" dir="rtl" value={site.mottoArIdentity} />
+            </label>
+            <label class="studio-field">
+              <span>Arti Semboyan Identitas</span>
+              <input type="text" name="mottoIdIdentity" value={site.mottoIdIdentity} />
+            </label>
+
+            <label class="studio-field">
+              <span>Semboyan Pemuda (Arab)</span>
+              <input type="text" name="mottoArLegacy" dir="rtl" value={site.mottoArLegacy} />
+            </label>
+            <label class="studio-field">
+              <span>Arti Semboyan Pemuda</span>
+              <input type="text" name="mottoIdLegacy" value={site.mottoIdLegacy} />
+            </label>
+
+            <div class="studio-row-2">
+              <label class="studio-field">
+                <span>Instagram Official</span>
+                <input type="url" name="instagram" value={site.socials.instagram} />
+              </label>
+              <label class="studio-field">
+                <span>Instagram Academy</span>
+                <input type="url" name="academy" value={site.socials.academy} />
+              </label>
+            </div>
+            <div class="studio-row-2">
+              <label class="studio-field">
+                <span>Google Drive Arsip</span>
+                <input type="url" name="drive" value={site.socials.drive} />
+              </label>
+              <label class="studio-field">
+                <span>Nextcloud Cloud Arsip</span>
+                <input type="url" name="nextcloud" value={site.socials.nextcloud} />
+              </label>
+            </div>
+
+            <div class="studio-gate__btns">
+              <button type="submit" class="studio-btn studio-btn--gold">Simpan Pengaturan Situs</button>
+              <button type="button" class="studio-btn studio-btn--ghost" data-site-reset>
+                Reset ke Bawaan
+              </button>
+            </div>
+          </form>
+        </section>
+
+        {/* TAB 06: ACADEMY */}
+        <section class="studio-panel" data-studio-panel="academy" hidden>
+          <form class="studio-card studio-form" data-academy-form>
+            <h2 class="studio-panel__title">Kelola Halaman /academy</h2>
+            <p class="studio-panel__desc">
+              Perbarui deskripsi utama, ayat motto, dan 4 program kurikulum Manaahel Academy.
+            </p>
+
+            <label class="studio-field">
+              <span>Deskripsi Utama</span>
+              <textarea name="lead" rows="3">{academy.lead}</textarea>
+            </label>
+
+            <div class="studio-row-2">
+              <label class="studio-field">
+                <span>Motto Ayat (Arab)</span>
+                <input type="text" name="mottoAr" dir="rtl" value={academy.mottoAr} />
+              </label>
+              <label class="studio-field">
+                <span>Rujukan Ayat</span>
+                <input type="text" name="mottoRef" value={academy.mottoRef} />
+              </label>
+            </div>
+
+            <div class="studio-curriculum-grid">
+              {
+                academy.curriculum.map((item, idx) => (
+                  <div class="studio-item studio-item--col" data-acad-slot={idx}>
+                    <p class="studio-bar__kicker tabular">PROGRAM {item.step}</p>
+                    <label class="studio-field">
+                      <span>Judul Program</span>
+                      <input type="text" name={`cur_title_${idx}`} value={item.title} />
+                    </label>
+                    <label class="studio-field">
+                      <span>Label Singkat / Meta</span>
+                      <input type="text" name={`cur_meta_${idx}`} value={item.meta} />
+                    </label>
+                    <label class="studio-field">
+                      <span>Penjelasan</span>
+                      <textarea name={`cur_body_${idx}`} rows="2">{item.body}</textarea>
+                    </label>
+                  </div>
+                ))
+              }
+            </div>
+
+            <button type="submit" class="studio-btn studio-btn--gold">Simpan Konten Academy</button>
+          </form>
+        </section>
+
+        {/* TAB 07: 203 NAMA */}
+        <section class="studio-panel" data-studio-panel="members" hidden>
+          <div class="studio-split">
+            <form class="studio-card studio-form" data-member-form>
+              <h2 class="studio-panel__title">Tambah Nama Anggota</h2>
+              <p class="studio-panel__desc">
+                Nama baru akan langsung digabung secara alfabetis (tanpa duplikat) di dinding nama Beranda.
+              </p>
+              <label class="studio-field">
+                <span>Nama Lengkap</span>
+                <input type="text" name="memberName" required maxlength="90" placeholder="Contoh: Ahmad Fulan Al-Farisi" />
+              </label>
+              <button type="submit" class="studio-btn studio-btn--gold">Tambahkan ke Daftar</button>
+            </form>
+
+            <div class="studio-card">
+              <h3 class="studio-subhead">Daftar Anggota Aktif (<span data-member-count>{MEMBERS.length}</span>)</h3>
+              <label class="studio-field studio-search-inline">
+                <span class="sr-only">Cari nama anggota</span>
+                <input type="search" placeholder="Cari nama anggota..." data-member-search />
+              </label>
+              <div class="studio-list studio-list--scroll" data-member-list></div>
             </div>
           </div>
         </section>

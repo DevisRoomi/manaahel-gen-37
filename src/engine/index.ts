@@ -9,6 +9,7 @@ import { destroyInfo, initInfo } from './info';
 import { destroyGallery, initGallery } from './gallery';
 import { destroyKarya, initKarya } from './karya';
 import { destroyAdmin, initAdmin } from './admin';
+import { syncPublicCms } from './cms-sync';
 import { prefersReducedMotion } from './env';
 
 const INTRO_KEY = 'mnhl_intro_seen_v1';
@@ -46,6 +47,7 @@ export function bootPage(options: { isFirstLoad?: boolean } = {}): void {
   initGallery();
   initKarya();
   initAdmin();
+  void syncPublicCms();
 
   navAbort?.abort();
   navAbort = new AbortController();

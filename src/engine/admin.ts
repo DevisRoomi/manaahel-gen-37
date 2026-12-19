@@ -1,12 +1,23 @@
 import { ANNOUNCEMENTS } from '../data/info';
 import { MARKET_PRODUCTS } from '../data/market';
 import { KARYA_WORKS } from '../data/karya';
+import { GALLERY_PHOTOS } from '../data/gallery';
+import { MEMBERS } from '../data/members';
+import { site } from '../data/site';
+import { academy } from '../data/academy';
+import {
+  LOCAL_KEYS,
+  readLocalJson,
+  writeLocalJson,
+  type AcademyCmsOverride,
+  type CmsSettingsBundle,
+  type GalleryItemOverride,
+  type HiddenIdsOverride,
+  type MembersCmsOverride,
+  type SiteCmsOverride,
+} from './cms-store';
 
 let adminAbort: AbortController | null = null;
-
-const LOCAL_KARYA_KEY = 'mnhl_karya_pending_v1';
-const LOCAL_INFO_KEY = 'mnhl_admin_info_v1';
-const LOCAL_MARKET_KEY = 'mnhl_admin_market_v1';
 
 interface AdminKaryaRow {
   id: string;
@@ -67,15 +78,26 @@ export function initAdmin(): void {
   const statKarya = root.querySelector<HTMLElement>('[data-stat-karya]');
   const statInfo = root.querySelector<HTMLElement>('[data-stat-info]');
   const statMarket = root.querySelector<HTMLElement>('[data-stat-market]');
+  const statGaleri = root.querySelector<HTMLElement>('[data-stat-galeri]');
+  const statMembers = root.querySelector<HTMLElement>('[data-stat-members]');
 
   const karyaListEl = root.querySelector<HTMLElement>('[data-karya-list]');
   const infoListEl = root.querySelector<HTMLElement>('[data-info-list]');
   const marketListEl = root.querySelector<HTMLElement>('[data-market-list]');
   const galeriListEl = root.querySelector<HTMLElement>('[data-galeri-list]');
+  const galeriStaticListEl = root.querySelector<HTMLElement>('[data-galeri-static-list]');
+  const galeriSearchInput = root.querySelector<HTMLInputElement>('[data-galeri-admin-search]');
+  const memberListEl = root.querySelector<HTMLElement>('[data-member-list]');
+  const memberCountEl = root.querySelector<HTMLElement>('[data-member-count]');
+  const memberSearchInput = root.querySelector<HTMLInputElement>('[data-member-search]');
 
   const infoForm = root.querySelector<HTMLFormElement>('[data-info-form]');
   const marketForm = root.querySelector<HTMLFormElement>('[data-market-form]');
   const galeriForm = root.querySelector<HTMLFormElement>('[data-galeri-form]');
+  const siteForm = root.querySelector<HTMLFormElement>('[data-site-form]');
+  const siteResetBtn = root.querySelector<HTMLButtonElement>('[data-site-reset]');
+  const academyForm = root.querySelector<HTMLFormElement>('[data-academy-form]');
+  const memberForm = root.querySelector<HTMLFormElement>('[data-member-form]');
   const refreshBtn = root.querySelector<HTMLButtonElement>('[data-refresh-all]');
 
   const tabs = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-studio-tab]'));
@@ -84,6 +106,25 @@ export function initAdmin(): void {
   const isLocalhost =
     window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1';
   let mode: 'api' | 'local' = 'api';
+
+  // In-memory CMS settings cache
+  let cmsSettings: CmsSettingsBundle = {};
+
+  const getHidden = (): HiddenIdsOverride => ({
+    gallery: [...(cmsSettings.hidden_ids?.gallery || [])],
+    info: [...(cmsSettings.hidden_ids?.info || [])],
+    market: [...(cmsSettings.hidden_ids?.market || [])],
+    karya: [...(cmsSettings.hidden_ids?.karya || [])],
+  });
+
+  const getMembersOverride = (): MembersCmsOverride => ({
+    add: [...(cmsSettings.members?.add || [])],
+    remove: [...(cmsSettings.members?.remove || [])],
+  });
+
+  const getGalleryOverrides = (): Record<string, GalleryItemOverride> => ({
+    ...(cmsSettings.gallery_overrides || {}),
+  });
 
   const showToast = (msg: string, isErr = false) => {
     if (!toastEl) return;
@@ -95,20 +136,30 @@ export function initAdmin(): void {
     }, 4500);
   };
 
-  const readLocal = <T,>(key: string): T[] => {
-    try {
-      const raw = localStorage.getItem(key);
-      return raw ? (JSON.parse(raw) as T[]) : [];
-    } catch {
-      return [];
+  const saveCmsKey = async <K extends keyof CmsSettingsBundle>(
+    key: K,
+    value: CmsSettingsBundle[K]
+  ): Promise<boolean> => {
+    cmsSettings = { ...cmsSettings, [key]: value };
+    if (mode === 'local') {
+      writeLocalJson(LOCAL_KEYS.cms, cmsSettings);
+      return true;
     }
-  };
-
-  const writeLocal = (key: string, items: unknown[]) => {
     try {
-      localStorage.setItem(key, JSON.stringify(items));
+      const res = await fetch('/api/admin/settings', {
+        method: 'PUT',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ key, value }),
+      });
+      if (!res.ok) {
+        const err = await res.json().catch(() => ({}));
+        showToast(err.error || 'Gagal menyimpan pengaturan.', true);
+        return false;
+      }
+      return true;
     } catch {
-      // ignore quota error
+      showToast('Gagal menghubungi server D1.', true);
+      return false;
     }
   };
 
@@ -133,17 +184,14 @@ export function initAdmin(): void {
 
   const renderKarya = (rows: AdminKaryaRow[]) => {
     if (!karyaListEl) return;
+    const hiddenSet = new Set(getHidden().karya);
     const pendingCount = rows.filter((r) => r.status === 'pending').length;
     const approvedDynamic = rows.filter((r) => r.status === 'approved').length;
+    const visibleStatic = KARYA_WORKS.filter((w) => !hiddenSet.has(w.id)).length;
     if (statPending) statPending.textContent = String(pendingCount);
-    if (statKarya) statKarya.textContent = String(KARYA_WORKS.length + approvedDynamic);
+    if (statKarya) statKarya.textContent = String(visibleStatic + approvedDynamic);
 
-    if (!rows.length) {
-      karyaListEl.innerHTML = `<p class="studio-empty">Belum ada kiriman karya baru di antrean. Kiriman dari halaman /karya akan otomatis masuk di sini.</p>`;
-      return;
-    }
-
-    karyaListEl.innerHTML = rows
+    const dynHtml = rows
       .map((item) => {
         const author = item.author_name || item.author || 'Anggota 3726';
         const cat = item.category_label || item.categoryLabel || 'Karya';
@@ -179,15 +227,43 @@ export function initAdmin(): void {
               }
               <button type="button" class="studio-btn studio-btn--sm studio-btn--danger" data-karya-del="${escapeHtml(item.id)}">Hapus</button>
             </div>
-          </article>
-        `;
+          </article>`;
       })
       .join('');
+
+    const staticHtml = KARYA_WORKS.map((w) => {
+      const isHidden = hiddenSet.has(w.id);
+      return `
+        <article class="studio-item is-static ${isHidden ? 'is-hidden-item' : ''}">
+          <div class="studio-item__main">
+            <div class="studio-item__meta tabular">
+              <span>${escapeHtml(w.categoryLabel)}</span>
+              <span>·</span>
+              <span>${escapeHtml(w.year)}</span>
+              <span class="studio-status ${isHidden ? 'is-rejected' : 'is-approved'}">${isHidden ? 'disembunyikan' : 'tampil'}</span>
+            </div>
+            <h3 class="studio-item__title">${escapeHtml(w.title)}</h3>
+            <p class="studio-item__author">Oleh ${escapeHtml(w.creator)}</p>
+          </div>
+          <div class="studio-item__actions">
+            <button type="button" class="studio-btn studio-btn--sm studio-btn--ghost" data-toggle-hide="karya" data-id="${escapeHtml(w.id)}">
+              ${isHidden ? 'Tampilkan' : 'Sembunyikan'}
+            </button>
+          </div>
+        </article>`;
+    }).join('');
+
+    karyaListEl.innerHTML =
+      (dynHtml || `<p class="studio-empty">Belum ada kiriman karya baru di antrean.</p>`) +
+      `<h3 class="studio-subhead studio-list--mt">Karya Kurasi Bawaan (${visibleStatic}/${KARYA_WORKS.length})</h3>` +
+      staticHtml;
   };
 
   const renderInfo = (dynamicItems: Array<Record<string, unknown>>) => {
     if (!infoListEl) return;
-    if (statInfo) statInfo.textContent = String(ANNOUNCEMENTS.length + dynamicItems.length);
+    const hiddenSet = new Set(getHidden().info);
+    const visibleStatic = ANNOUNCEMENTS.filter((a) => !hiddenSet.has(a.id)).length;
+    if (statInfo) statInfo.textContent = String(visibleStatic + dynamicItems.length);
 
     const dynHtml = dynamicItems
       .map(
@@ -210,26 +286,34 @@ export function initAdmin(): void {
       )
       .join('');
 
-    const staticHtml = ANNOUNCEMENTS.map(
-      (it) => `
-      <article class="studio-item is-static">
+    const staticHtml = ANNOUNCEMENTS.map((it) => {
+      const isHidden = hiddenSet.has(it.id);
+      return `
+      <article class="studio-item is-static ${isHidden ? 'is-hidden-item' : ''}">
         <div class="studio-item__main">
           <div class="studio-item__meta tabular">
             <span>${escapeHtml(it.tag)}</span>
             <span>·</span>
-            <span>Statis Bawaan</span>
+            <span class="studio-status ${isHidden ? 'is-rejected' : 'is-approved'}">${isHidden ? 'disembunyikan' : 'bawaan'}</span>
           </div>
           <h4 class="studio-item__title">${escapeHtml(it.title)}</h4>
         </div>
-      </article>`
-    ).join('');
+        <div class="studio-item__actions">
+          <button type="button" class="studio-btn studio-btn--sm studio-btn--ghost" data-toggle-hide="info" data-id="${escapeHtml(it.id)}">
+            ${isHidden ? 'Tampilkan' : 'Sembunyikan'}
+          </button>
+        </div>
+      </article>`;
+    }).join('');
 
     infoListEl.innerHTML = dynHtml + staticHtml;
   };
 
   const renderMarket = (dynamicItems: Array<Record<string, unknown>>) => {
     if (!marketListEl) return;
-    if (statMarket) statMarket.textContent = String(MARKET_PRODUCTS.length + dynamicItems.length);
+    const hiddenSet = new Set(getHidden().market);
+    const visibleStatic = MARKET_PRODUCTS.filter((p) => !hiddenSet.has(p.slug)).length;
+    if (statMarket) statMarket.textContent = String(visibleStatic + dynamicItems.length);
 
     const dynHtml = dynamicItems
       .map(
@@ -251,85 +335,221 @@ export function initAdmin(): void {
       )
       .join('');
 
-    const staticHtml = MARKET_PRODUCTS.map(
-      (it) => `
-      <article class="studio-item is-static">
+    const staticHtml = MARKET_PRODUCTS.map((it) => {
+      const isHidden = hiddenSet.has(it.slug);
+      return `
+      <article class="studio-item is-static ${isHidden ? 'is-hidden-item' : ''}">
         <div class="studio-item__main">
           <div class="studio-item__meta tabular">
             <span>${escapeHtml(it.code)}</span>
             <span>·</span>
             <span>${escapeHtml(it.priceLabel)}</span>
-            <span>· Statis Bawaan</span>
+            <span class="studio-status ${isHidden ? 'is-rejected' : 'is-approved'}">${isHidden ? 'disembunyikan' : 'bawaan'}</span>
           </div>
           <h4 class="studio-item__title">${escapeHtml(it.title)}</h4>
         </div>
-      </article>`
-    ).join('');
+        <div class="studio-item__actions">
+          <button type="button" class="studio-btn studio-btn--sm studio-btn--ghost" data-toggle-hide="market" data-id="${escapeHtml(it.slug)}">
+            ${isHidden ? 'Tampilkan' : 'Sembunyikan'}
+          </button>
+        </div>
+      </article>`;
+    }).join('');
 
     marketListEl.innerHTML = dynHtml + staticHtml;
   };
 
-  const renderGaleri = (dynamicItems: Array<Record<string, unknown>>) => {
-    if (!galeriListEl) return;
-    if (!dynamicItems.length) {
-      galeriListEl.innerHTML = `<p class="studio-empty">Belum ada foto tambahan di Cloudflare R2. Foto kurasi utama tersimpan statis di repositori.</p>`;
-      return;
-    }
-    galeriListEl.innerHTML = dynamicItems
-      .map(
-        (it) => `
-      <article class="studio-item">
-        <div class="studio-item__main">
-          <div class="studio-item__meta tabular">
-            <span>${escapeHtml(String(it.code || 'MNHL-R'))}</span>
-            <span>·</span>
-            <span>${escapeHtml(String(it.category_label || ''))}</span>
+  let cachedDynGaleri: Array<Record<string, unknown>> = [];
+
+  const renderGaleriStatic = () => {
+    if (!galeriStaticListEl) return;
+    const q = (galeriSearchInput?.value || '').trim().toLowerCase();
+    const hiddenSet = new Set(getHidden().gallery);
+    const overrides = getGalleryOverrides();
+    const visibleStatic = GALLERY_PHOTOS.filter((p) => !hiddenSet.has(p.id)).length;
+    if (statGaleri) statGaleri.textContent = String(visibleStatic + cachedDynGaleri.length);
+
+    const matched = GALLERY_PHOTOS.filter((p) => {
+      if (!q) return true;
+      const ov = overrides[p.id];
+      const text = `${p.code} ${ov?.title || p.title} ${ov?.location || p.location} ${p.categoryLabel}`.toLowerCase();
+      return text.includes(q);
+    }).slice(0, q ? 40 : 12);
+
+    galeriStaticListEl.innerHTML =
+      `<p class="studio-panel__desc">Menampilkan ${matched.length} dari ${GALLERY_PHOTOS.length} foto bawaan (gunakan pencarian untuk menemukan kode tertentu).</p>` +
+      matched
+        .map((p) => {
+          const ov = overrides[p.id];
+          const isHidden = hiddenSet.has(p.id);
+          const title = ov?.title || p.title;
+          const loc = ov?.location || p.location;
+          return `
+        <article class="studio-item is-static ${isHidden ? 'is-hidden-item' : ''}">
+          <div class="studio-item__main">
+            <div class="studio-item__meta tabular">
+              <span>${escapeHtml(p.code)}</span>
+              <span>·</span>
+              <span>${escapeHtml(p.categoryLabel)}</span>
+              <span class="studio-status ${isHidden ? 'is-rejected' : 'is-approved'}">${isHidden ? 'disembunyikan' : 'tampil'}</span>
+            </div>
+            <h4 class="studio-item__title">${escapeHtml(title)}</h4>
+            <p class="studio-item__author">${escapeHtml(loc)}</p>
           </div>
-          <h4 class="studio-item__title">${escapeHtml(String(it.title || ''))}</h4>
-        </div>
-        <div class="studio-item__actions">
-          <button type="button" class="studio-btn studio-btn--sm studio-btn--danger" data-galeri-del="${escapeHtml(String(it.id || ''))}">Hapus</button>
-        </div>
-      </article>`
-      )
+          <div class="studio-item__actions">
+            <button type="button" class="studio-btn studio-btn--sm studio-btn--ghost" data-edit-galeri="${escapeHtml(p.id)}">Edit</button>
+            <button type="button" class="studio-btn studio-btn--sm studio-btn--ghost" data-toggle-hide="gallery" data-id="${escapeHtml(p.id)}">
+              ${isHidden ? 'Tampilkan' : 'Sembunyikan'}
+            </button>
+          </div>
+        </article>`;
+        })
+        .join('');
+  };
+
+  const renderGaleri = (dynamicItems: Array<Record<string, unknown>>) => {
+    cachedDynGaleri = dynamicItems;
+    if (galeriListEl) {
+      if (!dynamicItems.length) {
+        galeriListEl.innerHTML = `<p class="studio-empty">Belum ada foto tambahan di unggahan dinamis.</p>`;
+      } else {
+        galeriListEl.innerHTML = dynamicItems
+          .map(
+            (it) => `
+          <article class="studio-item">
+            <div class="studio-item__main">
+              <div class="studio-item__meta tabular">
+                <span>${escapeHtml(String(it.code || 'MNHL-R'))}</span>
+                <span>·</span>
+                <span>${escapeHtml(String(it.category_label || ''))}</span>
+              </div>
+              <h4 class="studio-item__title">${escapeHtml(String(it.title || ''))}</h4>
+            </div>
+            <div class="studio-item__actions">
+              <button type="button" class="studio-btn studio-btn--sm studio-btn--danger" data-galeri-del="${escapeHtml(String(it.id || ''))}">Hapus</button>
+            </div>
+          </article>`
+          )
+          .join('');
+      }
+    }
+    renderGaleriStatic();
+  };
+
+  const hydrateFormsFromSettings = () => {
+    const s = cmsSettings.site || {};
+    if (siteForm) {
+      const setVal = (name: string, val: string) => {
+        const el = siteForm.elements.namedItem(name) as HTMLInputElement | HTMLTextAreaElement | null;
+        if (el) el.value = val;
+      };
+      setVal('institution', s.institution ?? site.institution);
+      setVal('location', s.location ?? site.location);
+      setVal('mottoArHero', s.mottoArHero ?? site.mottoArHero);
+      setVal('mottoIdHero', s.mottoIdHero ?? site.mottoIdHero);
+      setVal('mottoSourceHero', s.mottoSourceHero ?? site.mottoSourceHero);
+      setVal('mottoArIdentity', s.mottoArIdentity ?? site.mottoArIdentity);
+      setVal('mottoIdIdentity', s.mottoIdIdentity ?? site.mottoIdIdentity);
+      setVal('mottoArLegacy', s.mottoArLegacy ?? site.mottoArLegacy);
+      setVal('mottoIdLegacy', s.mottoIdLegacy ?? site.mottoIdLegacy);
+      setVal('instagram', s.instagram ?? site.socials.instagram);
+      setVal('academy', s.academy ?? site.socials.academy);
+      setVal('drive', s.drive ?? site.socials.drive);
+      setVal('nextcloud', s.nextcloud ?? site.socials.nextcloud);
+    }
+
+    const a = cmsSettings.academy || {};
+    if (academyForm) {
+      const setVal = (name: string, val: string) => {
+        const el = academyForm.elements.namedItem(name) as HTMLInputElement | HTMLTextAreaElement | null;
+        if (el) el.value = val;
+      };
+      setVal('lead', a.lead ?? academy.lead);
+      setVal('mottoAr', a.mottoAr ?? academy.mottoAr);
+      setVal('mottoRef', a.mottoRef ?? academy.mottoRef);
+      academy.curriculum.forEach((item, idx) => {
+        const ov = a.curriculum?.[idx];
+        setVal(`cur_title_${idx}`, ov?.title ?? item.title);
+        setVal(`cur_meta_${idx}`, ov?.meta ?? item.meta);
+        setVal(`cur_body_${idx}`, ov?.body ?? item.body);
+      });
+    }
+  };
+
+  const renderMembers = () => {
+    if (!memberListEl) return;
+    const ov = getMembersOverride();
+    const removedSet = new Set(ov.remove.map((n) => n.toLowerCase()));
+    const combined = Array.from(new Set([...MEMBERS, ...ov.add])).sort((a, b) =>
+      a.localeCompare(b, 'id')
+    );
+    const activeCount = combined.filter((n) => !removedSet.has(n.toLowerCase())).length;
+    if (statMembers) statMembers.textContent = String(activeCount);
+    if (memberCountEl) memberCountEl.textContent = String(activeCount);
+
+    const q = (memberSearchInput?.value || '').trim().toLowerCase();
+    const filtered = combined.filter((n) => !q || n.toLowerCase().includes(q)).slice(0, q ? 80 : 40);
+    memberListEl.innerHTML = filtered
+      .map((name) => {
+        const isRemoved = removedSet.has(name.toLowerCase());
+        return `
+        <article class="studio-item is-static ${isRemoved ? 'is-hidden-item' : ''}">
+          <div class="studio-item__main">
+            <h4 class="studio-item__title">${escapeHtml(name)}</h4>
+          </div>
+          <div class="studio-item__actions">
+            <button type="button" class="studio-btn studio-btn--sm studio-btn--ghost" data-member-toggle="${escapeHtml(name)}">
+              ${isRemoved ? 'Pulihkan' : 'Hapus'}
+            </button>
+          </div>
+        </article>`;
+      })
       .join('');
   };
 
   const loadAll = async () => {
     if (mode === 'local') {
-      const localKarya = readLocal<AdminKaryaRow>(LOCAL_KARYA_KEY).map((k) => ({
+      cmsSettings = readLocalJson<CmsSettingsBundle>(LOCAL_KEYS.cms, {});
+      const localKarya = readLocalJson<AdminKaryaRow[]>(LOCAL_KEYS.karyaPending, []).map((k) => ({
         ...k,
         status: k.status || 'pending',
         localOnly: true,
       }));
       renderKarya(localKarya);
-      renderInfo(readLocal<Record<string, unknown>>(LOCAL_INFO_KEY));
-      renderMarket(readLocal<Record<string, unknown>>(LOCAL_MARKET_KEY));
-      renderGaleri([]);
+      renderInfo(readLocalJson<Array<Record<string, unknown>>>(LOCAL_KEYS.info, []));
+      renderMarket(readLocalJson<Array<Record<string, unknown>>>(LOCAL_KEYS.market, []));
+      renderGaleri(readLocalJson<Array<Record<string, unknown>>>(LOCAL_KEYS.gallery, []));
+      hydrateFormsFromSettings();
+      renderMembers();
       return;
     }
 
     try {
-      const [kRes, iRes, mRes, gRes] = await Promise.all([
+      const [kRes, iRes, mRes, gRes, sRes] = await Promise.all([
         fetch('/api/admin/karya'),
         fetch('/api/admin/info'),
         fetch('/api/admin/market'),
         fetch('/api/admin/gallery'),
+        fetch('/api/admin/settings'),
       ]);
       if (kRes.status === 401) {
         enterGate();
         return;
       }
-      const [kData, iData, mData, gData] = await Promise.all([
+      const [kData, iData, mData, gData, sData] = await Promise.all([
         kRes.json(),
         iRes.json(),
         mRes.json(),
         gRes.json(),
+        sRes.ok ? sRes.json() : Promise.resolve({ settings: {} }),
       ]);
+      cmsSettings = (sData.settings || {}) as CmsSettingsBundle;
       renderKarya((kData.items || []) as AdminKaryaRow[]);
       renderInfo((iData.items || []) as Array<Record<string, unknown>>);
       renderMarket((mData.items || []) as Array<Record<string, unknown>>);
       renderGaleri((gData.items || []) as Array<Record<string, unknown>>);
+      hydrateFormsFromSettings();
+      renderMembers();
     } catch {
       showToast('Gagal memuat data dari Cloudflare API.', true);
     }
@@ -348,22 +568,90 @@ export function initAdmin(): void {
     if (logoutBtn) logoutBtn.hidden = true;
   };
 
-  // Delegated clicks for Karya / Info / Market / Galeri actions
+  // Search filters inside Admin tabs
+  galeriSearchInput?.addEventListener('input', renderGaleriStatic, { signal });
+  memberSearchInput?.addEventListener('input', renderMembers, { signal });
+
+  // Delegated clicks for Karya / Info / Market / Galeri / Hide / Members
   root.addEventListener(
     'click',
     async (e) => {
       const target = e.target as HTMLElement | null;
       if (!target) return;
 
+      // Toggle hide/show on any built-in static item (karya / info / market / gallery)
+      const hideBtn = target.closest<HTMLButtonElement>('[data-toggle-hide]');
+      if (hideBtn) {
+        const bucket = hideBtn.dataset.toggleHide as keyof HiddenIdsOverride;
+        const id = hideBtn.dataset.id || '';
+        const hidden = getHidden();
+        const set = new Set(hidden[bucket]);
+        const hiding = !set.has(id);
+        if (hiding) set.add(id);
+        else set.delete(id);
+        hidden[bucket] = Array.from(set);
+        const ok = await saveCmsKey('hidden_ids', hidden);
+        if (ok) {
+          showToast(hiding ? 'Item disembunyikan dari publik.' : 'Item ditampilkan kembali.');
+          loadAll();
+        }
+        return;
+      }
+
+      // Edit metadata of any built-in gallery photo
+      const editGalBtn = target.closest<HTMLButtonElement>('[data-edit-galeri]');
+      if (editGalBtn) {
+        const id = editGalBtn.dataset.editGaleri || '';
+        const basePhoto = GALLERY_PHOTOS.find((p) => p.id === id);
+        if (!basePhoto) return;
+        const overrides = getGalleryOverrides();
+        const cur = overrides[id] || {};
+        const nextTitle = window.prompt('Judul foto:', cur.title || basePhoto.title);
+        if (nextTitle === null) return;
+        const nextLoc = window.prompt('Lokasi foto:', cur.location || basePhoto.location);
+        if (nextLoc === null) return;
+        overrides[id] = {
+          ...cur,
+          title: nextTitle.trim() || basePhoto.title,
+          location: nextLoc.trim() || basePhoto.location,
+        };
+        const ok = await saveCmsKey('gallery_overrides', overrides);
+        if (ok) {
+          showToast(`Metadata ${basePhoto.code} diperbarui.`);
+          renderGaleriStatic();
+        }
+        return;
+      }
+
+      // Toggle remove/restore member name
+      const memberBtn = target.closest<HTMLButtonElement>('[data-member-toggle]');
+      if (memberBtn) {
+        const name = memberBtn.dataset.memberToggle || '';
+        const ov = getMembersOverride();
+        const lower = name.toLowerCase();
+        const exists = ov.remove.some((r) => r.toLowerCase() === lower);
+        if (exists) {
+          ov.remove = ov.remove.filter((r) => r.toLowerCase() !== lower);
+        } else {
+          ov.remove.push(name);
+        }
+        const ok = await saveCmsKey('members', ov);
+        if (ok) {
+          showToast(exists ? `Nama "${name}" dipulihkan.` : `Nama "${name}" disembunyikan dari Beranda.`);
+          renderMembers();
+        }
+        return;
+      }
+
       const karyaActBtn = target.closest<HTMLButtonElement>('[data-karya-act]');
       if (karyaActBtn) {
         const id = karyaActBtn.dataset.id || '';
         const status = karyaActBtn.dataset.karyaAct || 'approved';
         if (mode === 'local') {
-          const list = readLocal<AdminKaryaRow>(LOCAL_KARYA_KEY).map((it) =>
+          const list = readLocalJson<AdminKaryaRow[]>(LOCAL_KEYS.karyaPending, []).map((it) =>
             it.id === id ? { ...it, status } : it
           );
-          writeLocal(LOCAL_KARYA_KEY, list);
+          writeLocalJson(LOCAL_KEYS.karyaPending, list);
           showToast(`Status karya diubah menjadi "${status}" (pratinjau lokal).`);
           loadAll();
           return;
@@ -386,8 +674,8 @@ export function initAdmin(): void {
       if (karyaDelBtn) {
         const id = karyaDelBtn.dataset.karyaDel || '';
         if (mode === 'local') {
-          const list = readLocal<AdminKaryaRow>(LOCAL_KARYA_KEY).filter((it) => it.id !== id);
-          writeLocal(LOCAL_KARYA_KEY, list);
+          const list = readLocalJson<AdminKaryaRow[]>(LOCAL_KEYS.karyaPending, []).filter((it) => it.id !== id);
+          writeLocalJson(LOCAL_KEYS.karyaPending, list);
           showToast('Kiriman dihapus dari antrean lokal.');
           loadAll();
           return;
@@ -404,8 +692,10 @@ export function initAdmin(): void {
       if (infoDelBtn) {
         const id = infoDelBtn.dataset.infoDel || '';
         if (mode === 'local') {
-          const list = readLocal<Record<string, unknown>>(LOCAL_INFO_KEY).filter((it) => it.id !== id);
-          writeLocal(LOCAL_INFO_KEY, list);
+          const list = readLocalJson<Array<Record<string, unknown>>>(LOCAL_KEYS.info, []).filter(
+            (it) => it.id !== id
+          );
+          writeLocalJson(LOCAL_KEYS.info, list);
           showToast('Pengumuman lokal dihapus.');
           loadAll();
           return;
@@ -422,8 +712,10 @@ export function initAdmin(): void {
       if (marketDelBtn) {
         const id = marketDelBtn.dataset.marketDel || '';
         if (mode === 'local') {
-          const list = readLocal<Record<string, unknown>>(LOCAL_MARKET_KEY).filter((it) => it.id !== id);
-          writeLocal(LOCAL_MARKET_KEY, list);
+          const list = readLocalJson<Array<Record<string, unknown>>>(LOCAL_KEYS.market, []).filter(
+            (it) => it.id !== id
+          );
+          writeLocalJson(LOCAL_KEYS.market, list);
           showToast('Produk lokal dihapus.');
           loadAll();
           return;
@@ -439,6 +731,15 @@ export function initAdmin(): void {
       const galeriDelBtn = target.closest<HTMLButtonElement>('[data-galeri-del]');
       if (galeriDelBtn) {
         const id = galeriDelBtn.dataset.galeriDel || '';
+        if (mode === 'local') {
+          const list = readLocalJson<Array<Record<string, unknown>>>(LOCAL_KEYS.gallery, []).filter(
+            (it) => it.id !== id
+          );
+          writeLocalJson(LOCAL_KEYS.gallery, list);
+          showToast('Foto lokal dihapus.');
+          loadAll();
+          return;
+        }
         const res = await fetch(`/api/admin/gallery?id=${encodeURIComponent(id)}`, { method: 'DELETE' });
         if (res.ok) {
           showToast('Foto R2 dihapus.');
@@ -467,16 +768,14 @@ export function initAdmin(): void {
         ctaLabel: String(fd.get('ctaLabel') || '').trim(),
         ctaUrl: String(fd.get('ctaUrl') || '').trim(),
       };
-
       if (mode === 'local') {
-        const list = [payload, ...readLocal<Record<string, unknown>>(LOCAL_INFO_KEY)];
-        writeLocal(LOCAL_INFO_KEY, list);
+        const list = [payload, ...readLocalJson<Array<Record<string, unknown>>>(LOCAL_KEYS.info, [])];
+        writeLocalJson(LOCAL_KEYS.info, list);
         infoForm.reset();
-        showToast('Pengumuman disimpan di mode pratinjau lokal.');
+        showToast('Pengumuman disimpan di mode pratinjau lokal & tampil di /info.');
         loadAll();
         return;
       }
-
       const res = await fetch('/api/admin/info', {
         method: 'POST',
         headers: { 'content-type': 'application/json' },
@@ -509,16 +808,14 @@ export function initAdmin(): void {
         imageUrl: String(fd.get('imageUrl') || '/media/market/tee-white-1200.webp').trim(),
         description: String(fd.get('description') || '').trim(),
       };
-
       if (mode === 'local') {
-        const list = [payload, ...readLocal<Record<string, unknown>>(LOCAL_MARKET_KEY)];
-        writeLocal(LOCAL_MARKET_KEY, list);
+        const list = [payload, ...readLocalJson<Array<Record<string, unknown>>>(LOCAL_KEYS.market, [])];
+        writeLocalJson(LOCAL_KEYS.market, list);
         marketForm.reset();
-        showToast('Produk ditambahkan di mode pratinjau lokal.');
+        showToast('Produk ditambahkan & langsung tampil di /market.');
         loadAll();
         return;
       }
-
       const res = await fetch('/api/admin/market', {
         method: 'POST',
         headers: { 'content-type': 'application/json' },
@@ -540,26 +837,35 @@ export function initAdmin(): void {
     'submit',
     async (e) => {
       e.preventDefault();
-      if (mode === 'local') {
-        showToast('Unggah foto R2 aktif setelah deploy ke Cloudflare Pages + binding R2.', true);
-        return;
-      }
       const fd = new FormData(galeriForm);
       const file = fd.get('file') as File | null;
       if (!file) return;
       try {
-        const webpDataUrl = await compressImageToWebp(file, 1280, 0.8);
+        const webpDataUrl = await compressImageToWebp(file, mode === 'local' ? 960 : 1280, 0.78);
+        const meta = {
+          id: `gal-dyn-${Date.now()}`,
+          code: `MNHL-R${Math.floor(100 + Math.random() * 899)}`,
+          title: String(fd.get('title') || '').trim(),
+          category: String(fd.get('category') || 'kebersamaan'),
+          category_label: String(fd.get('category') || 'kebersamaan'),
+          period: String(fd.get('period') || 'Semester 2 · 2026').trim(),
+          location: String(fd.get('location') || "Ma'had Al-Furqon, Sidayu").trim(),
+          caption: String(fd.get('caption') || '').trim(),
+          src: webpDataUrl,
+          src_thumb: webpDataUrl,
+        };
+        if (mode === 'local') {
+          const list = [meta, ...readLocalJson<Array<Record<string, unknown>>>(LOCAL_KEYS.gallery, [])];
+          writeLocalJson(LOCAL_KEYS.gallery, list);
+          galeriForm.reset();
+          showToast('Foto WebP tersimpan di pratinjau lokal & tampil di /galeri.');
+          loadAll();
+          return;
+        }
         const res = await fetch('/api/admin/gallery', {
           method: 'POST',
           headers: { 'content-type': 'application/json' },
-          body: JSON.stringify({
-            title: String(fd.get('title') || '').trim(),
-            category: String(fd.get('category') || 'kebersamaan'),
-            period: String(fd.get('period') || 'Semester 2 · 2026').trim(),
-            location: String(fd.get('location') || "Ma'had Al-Furqon, Sidayu").trim(),
-            caption: String(fd.get('caption') || '').trim(),
-            image: webpDataUrl,
-          }),
+          body: JSON.stringify({ ...meta, image: webpDataUrl }),
         });
         if (res.ok) {
           galeriForm.reset();
@@ -576,6 +882,88 @@ export function initAdmin(): void {
     { signal }
   );
 
+  siteForm?.addEventListener(
+    'submit',
+    async (e) => {
+      e.preventDefault();
+      const fd = new FormData(siteForm);
+      const nextSite: SiteCmsOverride = {
+        institution: String(fd.get('institution') || '').trim(),
+        location: String(fd.get('location') || '').trim(),
+        mottoArHero: String(fd.get('mottoArHero') || '').trim(),
+        mottoIdHero: String(fd.get('mottoIdHero') || '').trim(),
+        mottoSourceHero: String(fd.get('mottoSourceHero') || '').trim(),
+        mottoArIdentity: String(fd.get('mottoArIdentity') || '').trim(),
+        mottoIdIdentity: String(fd.get('mottoIdIdentity') || '').trim(),
+        mottoArLegacy: String(fd.get('mottoArLegacy') || '').trim(),
+        mottoIdLegacy: String(fd.get('mottoIdLegacy') || '').trim(),
+        instagram: String(fd.get('instagram') || '').trim(),
+        academy: String(fd.get('academy') || '').trim(),
+        drive: String(fd.get('drive') || '').trim(),
+        nextcloud: String(fd.get('nextcloud') || '').trim(),
+      };
+      const ok = await saveCmsKey('site', nextSite);
+      if (ok) showToast('Pengaturan Homepage & tautan tersimpan.');
+    },
+    { signal }
+  );
+
+  siteResetBtn?.addEventListener(
+    'click',
+    async () => {
+      const ok = await saveCmsKey('site', {});
+      if (ok) {
+        hydrateFormsFromSettings();
+        showToast('Pengaturan Homepage dikembalikan ke bawaan.');
+      }
+    },
+    { signal }
+  );
+
+  academyForm?.addEventListener(
+    'submit',
+    async (e) => {
+      e.preventDefault();
+      const fd = new FormData(academyForm);
+      const nextAcad: AcademyCmsOverride = {
+        lead: String(fd.get('lead') || '').trim(),
+        mottoAr: String(fd.get('mottoAr') || '').trim(),
+        mottoRef: String(fd.get('mottoRef') || '').trim(),
+        curriculum: academy.curriculum.map((_, idx) => ({
+          title: String(fd.get(`cur_title_${idx}`) || '').trim(),
+          meta: String(fd.get(`cur_meta_${idx}`) || '').trim(),
+          body: String(fd.get(`cur_body_${idx}`) || '').trim(),
+        })),
+      };
+      const ok = await saveCmsKey('academy', nextAcad);
+      if (ok) showToast('Konten halaman /academy berhasil diperbarui.');
+    },
+    { signal }
+  );
+
+  memberForm?.addEventListener(
+    'submit',
+    async (e) => {
+      e.preventDefault();
+      const fd = new FormData(memberForm);
+      const name = String(fd.get('memberName') || '').trim();
+      if (!name) return;
+      const ov = getMembersOverride();
+      const lower = name.toLowerCase();
+      ov.remove = ov.remove.filter((r) => r.toLowerCase() !== lower);
+      if (![...MEMBERS, ...ov.add].some((n) => n.toLowerCase() === lower)) {
+        ov.add.push(name);
+      }
+      const ok = await saveCmsKey('members', ov);
+      if (ok) {
+        memberForm.reset();
+        showToast(`Nama "${name}" ditambahkan ke daftar anggota.`);
+        renderMembers();
+      }
+    },
+    { signal }
+  );
+
   // Login submit
   loginForm?.addEventListener(
     'submit',
@@ -584,7 +972,6 @@ export function initAdmin(): void {
       const fd = new FormData(loginForm);
       const password = String(fd.get('password') || '');
       if (loginMsg) loginMsg.textContent = 'Memverifikasi kunci akses...';
-
       try {
         const res = await fetch('/api/admin/login', {
           method: 'POST',
