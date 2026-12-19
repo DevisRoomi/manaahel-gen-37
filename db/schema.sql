@@ -16,7 +16,7 @@ CREATE TABLE IF NOT EXISTS karya_submissions (
   external_url TEXT,
   media_key TEXT,
   media_url TEXT,
-  status TEXT NOT NULL DEFAULT 'pending' CHECK (status IN ('pending', 'approved', 'rejected')),
+  status TEXT NOT NULL DEFAULT 'approved' CHECK (status IN ('pending', 'approved', 'rejected')),
   created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%SZ', 'now')),
   reviewed_at TEXT
 );

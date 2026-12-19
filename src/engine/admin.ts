@@ -512,7 +512,7 @@ export function initAdmin(): void {
       cmsSettings = readLocalJson<CmsSettingsBundle>(LOCAL_KEYS.cms, {});
       const localKarya = readLocalJson<AdminKaryaRow[]>(LOCAL_KEYS.karyaPending, []).map((k) => ({
         ...k,
-        status: k.status || 'pending',
+        status: k.status || 'approved',
         localOnly: true,
       }));
       renderKarya(localKarya);

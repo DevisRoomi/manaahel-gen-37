@@ -40,12 +40,12 @@ export const onRequestPost: PagesFunction = async ({ request, env }) => {
   }
 
   const title = String(body.title || '').trim().slice(0, 120);
-  const author = String(body.author || body.author_name || '').trim().slice(0, 80);
+  const author = String(body.author || body.author_name || body.creator || '').trim().slice(0, 80);
   const category = String(body.category || 'tulisan').trim();
   const summary = String(body.summary || '').trim().slice(0, 320);
   const content = String(body.body || '').trim().slice(0, 6000);
   const externalUrl = String(body.externalUrl || body.external_url || '').trim().slice(0, 300);
-  const imageDataUrl = String(body.image || '').trim();
+  const imageDataUrl = String(body.image || body.imageDataUrl || '').trim();
 
   if (!title || !author || !summary) {
     return jsonResponse({ ok: false, error: 'Judul, nama pengirim, dan ringkasan wajib diisi.' }, 400);
@@ -78,10 +78,11 @@ export const onRequestPost: PagesFunction = async ({ request, env }) => {
     mediaUrl = `/api/media/${mediaKey}`;
   }
 
+  // Open community publishing: publish immediately ('approved'); admins remove violating entries in /studio-mnhl
   await env.DB.prepare(
     `INSERT INTO karya_submissions
       (id, code, title, author_name, category, category_label, summary, body, external_url, media_key, media_url, status)
-     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'pending')`
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'approved')`
   )
     .bind(
       id,
@@ -98,5 +99,5 @@ export const onRequestPost: PagesFunction = async ({ request, env }) => {
     )
     .run();
 
-  return jsonResponse({ ok: true, id, code, status: 'pending' }, 201);
+  return jsonResponse({ ok: true, id, code, status: 'approved', mediaUrl }, 201);
 };

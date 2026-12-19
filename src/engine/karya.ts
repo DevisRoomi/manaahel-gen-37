@@ -345,14 +345,16 @@ export function initKarya(): void {
         return;
       }
 
-      if (statusEl) statusEl.textContent = 'Mengirim karya ke antrean moderasi...';
+      if (statusEl) statusEl.textContent = 'Menerbitkan karya langsung ke pameran...';
 
       const payload = {
         creator,
+        author: creator,
         title,
         category,
         summary,
         externalUrl: externalUrl || undefined,
+        image: compressedPreviewUrl || undefined,
         imageDataUrl: compressedPreviewUrl || undefined,
       };
 
@@ -369,7 +371,7 @@ export function initKarya(): void {
       }
 
       const nextItem: PendingSubmission = {
-        id: `pending-${Date.now()}`,
+        id: `karya-${Date.now()}`,
         creator,
         title,
         category,
@@ -382,7 +384,7 @@ export function initKarya(): void {
       };
 
       const existing = readPending();
-      writePending([nextItem, ...existing]);
+      writePending([{ ...nextItem, status: 'approved' } as PendingSubmission, ...existing]);
       renderPending();
 
       form.reset();
@@ -395,8 +397,8 @@ export function initKarya(): void {
       if (statusEl) {
         statusEl.textContent =
           mode === 'api'
-            ? 'Alhamdulillah, karyamu berhasil dikirim ke antrean moderasi admin!'
-            : 'Karyamu tersimpan di Antrean Moderasi Lokal (siap sinkron ke Cloudflare D1 di Fase 4).';
+            ? 'Alhamdulillah, karyamu langsung tayang di Ruang Karya!'
+            : 'Karyamu langsung tayang secara lokal (siap sinkron ke Cloudflare D1 saat live).';
       }
 
       window.setTimeout(() => {
