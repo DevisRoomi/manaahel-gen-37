@@ -202,7 +202,7 @@ export const STORY_STREAM: readonly StorySlot[] = [
     chapter: 6,
     kind: 'spacer',
     plates: [
-      { id: 'bukber-pekan-06', plane: 'bg', microLabel: 'BERBUKA BERSAMA', aspect: '4/3', offset: 'mid' },
+      { id: 'bukber-pekan-06', plane: 'bg', microLabel: 'TASYAKURAN · AKHIR TAHUN', aspect: '4/3', offset: 'mid' },
     ],
   },
 ];
@@ -2199,11 +2199,11 @@ export const GALLERY_PHOTOS: readonly GalleryPhoto[] = [
   },
   {
     "id": "bukber-pekan-06",
-    "title": "Buka Bersama Pekanan · 04",
+    "title": "Makan Bersama Tasyakuran Akhir Tahun",
     "category": "kebersamaan",
     "period": "Semester 1 · 2025",
     "location": "Ma'had Al-Furqon, Sidayu",
-    "caption": "Hidangan sederhana penuh berkah saat berbuka puasa bersama teman seangkatan.",
+    "caption": "Makan bersama dalam rangka tasyakuran akhir tahun bersama teman-teman Angkatan 37.",
     "src": "/media/galeri/bukber-pekan-06-1280.webp",
     "srcThumb": "/media/galeri/bukber-pekan-06-480.webp",
     "width": 1280,
