@@ -1029,7 +1029,11 @@ export function initAdmin(): void {
       if (!res.ok) throw new Error('no-api');
       const data = await res.json();
       if (envPill) {
-        envPill.textContent = data.hasDb ? 'Cloudflare D1 + R2 Aktif' : 'Pages API Aktif (D1 Belum Terikat)';
+        envPill.textContent = data.hasDb
+          ? data.hasMedia
+            ? 'Cloudflare D1 + R2 Aktif'
+            : 'Cloudflare D1 Aktif (R2 Opsional)'
+          : 'Pages API Aktif (D1 Belum Terikat)';
       }
       if (data.authenticated) {
         mode = 'api';

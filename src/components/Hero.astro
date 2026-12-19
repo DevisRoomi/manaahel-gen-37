@@ -33,7 +33,7 @@ import ManaahelKuficSvg from './ManaahelKuficSvg.astro';
         ANGKATAN {site.generation} / {site.year}
       </span>
       <span class="hero-cinema__place">
-        {site.institution} · {site.location}
+        {site.institution}<span class="hero-cinema__place-sep" aria-hidden="true"> · </span><span class="hero-cinema__place-city">{site.location}</span>
       </span>
     </div>
 
