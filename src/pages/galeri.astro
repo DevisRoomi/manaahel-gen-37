@@ -4,59 +4,32 @@ import Footer from '../components/Footer.astro';
 import {
   GALLERY_CATEGORIES,
   GALLERY_PHOTOS,
-  RIBBON_BOTTOM_IDS,
-  RIBBON_TOP_IDS,
-  SCATTER_IDS,
+  STORY_CHAPTERS,
+  STORY_STREAM,
 } from '../data/gallery';
 import { site } from '../data/site';
 
 const photoIndexById = new Map(GALLERY_PHOTOS.map((p, idx) => [p.id, idx]));
 
-// Curated 12-plate orbital choreography for Act 1 (clean central museum pocket for "151")
-const SCATTER_LAYOUT = [
-  { top: '3%', left: '2%', width: '21%', depth: 0.22, tilt: -2.2 },
-  { top: '2%', left: '39%', width: '21%', depth: 0.36, tilt: 1.1 },
-  { top: '4%', left: '75%', width: '22%', depth: 0.28, tilt: 2.1 },
-  { top: '24%', left: '7%', width: '18%', depth: 0.50, tilt: 1.7 },
-  { top: '25%', left: '76%', width: '19%', depth: 0.46, tilt: -1.7 },
-  { top: '46%', left: '2%', width: '19%', depth: 0.32, tilt: -1.9 },
-  { top: '47%', left: '78%', width: '19%', depth: 0.36, tilt: 2.2 },
-  { top: '65%', left: '12%', width: '19%', depth: 0.52, tilt: 1.5 },
-  { top: '66%', left: '66%', width: '20%', depth: 0.26, tilt: -1.8 },
-  { top: '79%', left: '3%', width: '18%', depth: 0.38, tilt: 1.3 },
-  { top: '77%', left: '38%', width: '22%', depth: 0.44, tilt: -1.1 },
-  { top: '78%', left: '77%', width: '20%', depth: 0.30, tilt: 1.9 },
-];
-
-const scatterPlates = SCATTER_IDS.slice(0, SCATTER_LAYOUT.length)
-  .map((id, i) => {
-    const idx = photoIndexById.get(id);
-    if (idx === undefined) return null;
-    return {
-      photo: GALLERY_PHOTOS[idx],
-      idx,
-      slot: SCATTER_LAYOUT[i],
-    };
-  })
-  .filter((x): x is NonNullable<typeof x> => x !== null);
-
-const ribbonTop = RIBBON_TOP_IDS.map((id) => {
-  const idx = photoIndexById.get(id);
-  return idx !== undefined ? { photo: GALLERY_PHOTOS[idx], idx } : null;
-}).filter((x): x is NonNullable<typeof x> => x !== null);
-
-const ribbonBottom = RIBBON_BOTTOM_IDS.map((id) => {
-  const idx = photoIndexById.get(id);
-  return idx !== undefined ? { photo: GALLERY_PHOTOS[idx], idx } : null;
-}).filter((x): x is NonNullable<typeof x> => x !== null);
+const resolvedStream = STORY_STREAM.map((slot) => {
+  if (slot.kind === 'quote') return { ...slot, resolvedPlates: [] };
+  const resolvedPlates = (slot.plates ?? [])
+    .map((plate) => {
+      const idx = photoIndexById.get(plate.id);
+      if (idx === undefined) return null;
+      return { ...plate, idx, photo: GALLERY_PHOTOS[idx] };
+    })
+    .filter((x): x is NonNullable<typeof x> => x !== null);
+  return { ...slot, resolvedPlates };
+});
 
 const INITIAL_BATCH = 24;
 ---
 
 <Base
   title="Galeri Pilihan · 151 Momen Khusus Angkatan 37 Manaahel 3726"
-  description={`Kurasi ${GALLERY_PHOTOS.length} foto pilihan murni Angkatan 37 Manaahel Generation dari Ma'had Al-Furqon Al-Islami, dengan Floating Parallax Stage, Dual-Track Contact Sheet, Exhibition Wall, Archive Index, dan Darkroom.`}
-  headerMode="light"
+  description={`Kurasi ${GALLERY_PHOTOS.length} foto pilihan murni Angkatan 37 Manaahel Generation dari Ma'had Al-Furqon Al-Islami, dengan Continuous Horizontal Camera Rail khusus foto bersama 1 angkatan, Exhibition Wall 4 kolom, Archive Index, dan Darkroom.`}
+  headerMode="dark"
 >
   <section
     class="galeri-page"
@@ -66,23 +39,228 @@ const INITIAL_BATCH = 24;
     data-initial-batch={INITIAL_BATCH}
     aria-labelledby="galeri-title"
   >
-    {/* HEADER BAR */}
-    <div class="container">
-      <div class="galeri-head">
-        <div>
-          <p class="section-kicker tabular">GALERI KURASI · KHUSUS MANAAHEL 3726</p>
-          <h1 id="galeri-title" class="galeri-head__title">
+    {/* =========================================================================
+        BABAK 01: OBSIDIAN CANVAS + CONTINUOUS HORIZONTAL CAMERA RAIL
+        (100% Full-Cohort / Mass-Gathering Photos · Alternating Col + Spacer Grid)
+        ========================================================================= */}
+    <div class="galeri-obsidian" data-galeri-obsidian>
+      <div class="galeri-obsidian__body" data-dark-surface>
+      {/* Persistent Subtle Kufic Geometric Contour Layer */}
+      <svg
+        class="galeri-contours"
+        viewBox="0 0 1600 900"
+        preserveAspectRatio="xMidYMid slice"
+        aria-hidden="true"
+        data-galeri-contours
+      >
+        <g fill="none" stroke="currentColor" stroke-width="1">
+          <path d="M-80,180 L220,180 L220,40 L520,40 L520,310 L840,310 L840,120 L1180,120 L1180,440 L1680,440" />
+          <path d="M-40,560 L340,560 L340,260 L660,260 L660,640 L980,640 L980,360 L1320,360 L1320,740 L1660,740" />
+          <path d="M120,920 L120,420 L440,420 L440,780 L760,780 L760,180 L1080,180 L1080,580 L1460,580 L1460,80" />
+          <circle cx="520" cy="310" r="140" opacity="0.35" />
+          <circle cx="1080" cy="440" r="210" opacity="0.28" />
+        </g>
+      </svg>
+
+      {/* Opening Masthead */}
+      <header class="container galeri-opening">
+        <div class="galeri-opening__left">
+          <p class="galeri-opening__kicker tabular">BABAK 01 · KRONOLOGI BERSAMA SATU ANGKATAN</p>
+          <h1 id="galeri-title" class="galeri-opening__title">
             Arsip visual<br />Angkatan 37.
           </h1>
         </div>
 
-        <div class="galeri-head__right">
-          <p class="galeri-head__copy">
-            <strong>{GALLERY_PHOTOS.length} foto murni</strong> dari folder <em>Khusus Manaahel</em>{' '}
-            Semester 1 dan 2, dikurasi lokal agar instan dibuka kapan saja tanpa bergantung pada server
-            cloud arsip.
+        <div class="galeri-opening__right">
+          <p class="galeri-opening__copy">
+            Aliran kamera horizontal ini menampilkan <strong>khusus foto bersama 1 angkatan</strong>{' '}
+            dari lapangan koreografi, serambi Masjid Jami', hingga rapor akhir. Di bawahnya tersedia
+            indeks lengkap <strong>{GALLERY_PHOTOS.length} momen</strong> murni{' '}
+            <em>Khusus Manaahel</em>.
           </p>
 
+          <div class="galeri-opening__actions">
+            <a href="#arsip-lengkap" class="galeri-jump">
+              <span>Langsung ke Indeks {GALLERY_PHOTOS.length}</span>
+              <span aria-hidden="true">↓</span>
+            </a>
+
+            <button
+              type="button"
+              class="darkroom-toggle darkroom-toggle--obsidian"
+              data-darkroom-toggle
+              aria-pressed="false"
+            >
+              <span class="darkroom-toggle__dot" aria-hidden="true"></span>
+              <span data-darkroom-label>Darkroom</span>
+            </button>
+          </div>
+        </div>
+      </header>
+
+      {/* Horizontal Camera Rail Stage (Pinned on Desktop >= 900px, Snap Scroll on Mobile) */}
+      <div class="rail-stage" data-galeri-rail-stage aria-label="Pameran kamera horizontal foto bersama satu angkatan">
+        <div class="rail-viewport" data-galeri-rail-viewport>
+          <div class="rail-track" data-galeri-rail-track>
+            {
+              resolvedStream.map((slot, slotIdx) => {
+                if (slot.kind === 'quote') {
+                  return (
+                    <div
+                      class="rail-slot rail-slot--quote"
+                      data-rail-slot
+                      data-chapter={slot.chapter}
+                    >
+                      <blockquote class="rail-quote">
+                        <p class="rail-quote__arabic" dir="rtl" lang="ar">
+                          {slot.arabic}
+                        </p>
+                        <p class="rail-quote__text">
+                          <span class="rail-quote__hl" data-highlight-sweep>
+                            <span class="rail-quote__wipe" aria-hidden="true"></span>
+                            <span>{slot.translation}</span>
+                          </span>
+                        </p>
+                        <footer class="rail-quote__note tabular">{slot.note}</footer>
+                      </blockquote>
+                    </div>
+                  );
+                }
+
+                const isSpacer = slot.kind === 'spacer';
+                return (
+                  <div
+                    class:list={[
+                      'rail-slot',
+                      isSpacer ? 'rail-slot--spacer' : 'rail-slot--col',
+                      { 'rail-slot--hero': slot.resolvedPlates.some((p) => p.hero) },
+                    ]}
+                    data-rail-slot
+                    data-chapter={slot.chapter}
+                  >
+                    {
+                      slot.resolvedPlates.map((plate, pIdx) => {
+                        const isBg = plate.plane === 'bg';
+                        const ratioMap: Record<string, string> = {
+                          '16/9': '16 / 9',
+                          '16/10': '16 / 10',
+                          '4/3': '4 / 3',
+                          '3/4': '3 / 4',
+                        };
+                        return (
+                          <button
+                            type="button"
+                            class:list={[
+                              'rail-card',
+                              `rail-card--${plate.offset}`,
+                              isBg ? 'rail-card--bg' : 'rail-card--fg',
+                              { 'rail-card--hero': plate.hero },
+                            ]}
+                            style={`--card-ratio:${ratioMap[plate.aspect] || '4 / 3'};`}
+                            data-rail-card
+                            data-plane={plate.plane}
+                            data-open-lightbox={plate.idx}
+                          >
+                            <span class="rail-card__meta tabular">
+                              <span class="rail-card__label">{plate.microLabel}</span>
+                              {!isBg && <span class="rail-card__code">{plate.photo.code}</span>}
+                            </span>
+                            <span class="rail-card__frame">
+                              <img
+                                src={plate.hero ? plate.photo.src : plate.photo.srcThumb}
+                                width={plate.photo.width}
+                                height={plate.photo.height}
+                                loading={slotIdx < 3 && pIdx === 0 ? 'eager' : 'lazy'}
+                                decoding="async"
+                                alt={`${plate.photo.title} · ${plate.photo.location}`}
+                                data-rail-img
+                              />
+                            </span>
+                          </button>
+                        );
+                      })
+                    }
+                  </div>
+                );
+              })
+            }
+
+            {/* Tail Endcap inside the Rail leading naturally downward */}
+            <div class="rail-slot rail-slot--endcap" data-rail-slot data-chapter="6">
+              <div class="rail-endcap">
+                <p class="rail-endcap__kicker tabular">AKHIR BABAK 01</p>
+                <p class="rail-endcap__num tabular">{GALLERY_PHOTOS.length}</p>
+                <p class="rail-endcap__desc">
+                  Geser turun untuk membuka seluruh arsip kurasi dalam grid 4 kolom.
+                </p>
+                <a href="#arsip-lengkap" class="rail-endcap__link">
+                  <span>Buka Indeks Lengkap</span>
+                  <span aria-hidden="true">↓</span>
+                </a>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {/* Minimalist Hairline Progress Ruler */}
+        <div class="rail-ruler" data-galeri-ruler aria-label="Navigasi babak galeri">
+          <div class="container rail-ruler__inner">
+            <div class="rail-ruler__chapters" role="group" aria-label="Lompat ke babak">
+              {
+                STORY_CHAPTERS.map((ch, idx) => (
+                  <button
+                    type="button"
+                    class:list={['rail-ruler__btn tabular', { 'is-active': idx === 0 }]}
+                    data-rail-chapter-btn={ch.id}
+                    aria-pressed={idx === 0 ? 'true' : 'false'}
+                  >
+                    <span class="rail-ruler__num">{ch.code}</span>
+                    <span class="rail-ruler__name">{ch.label}</span>
+                  </button>
+                ))
+              }
+            </div>
+
+            <div class="rail-ruler__bar-wrap" aria-hidden="true">
+              <span class="rail-ruler__track">
+                <span class="rail-ruler__fill" data-rail-progress></span>
+              </span>
+              <span class="rail-ruler__hint tabular">SCROLL →</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      </div>
+
+      {/* Organic Curved Surface Transition (Zero Hard Lines!) */}
+      <div class="galeri-bridge" data-galeri-bridge aria-hidden="true">
+        <svg class="galeri-bridge__curve" viewBox="0 0 1440 120" preserveAspectRatio="none">
+          <path d="M0,120 L0,48 C360,120 1080,-10 1440,62 L1440,120 Z" fill="currentColor" />
+        </svg>
+      </div>
+    </div>
+
+    {/* =========================================================================
+        BABAK 02: STAGGERED 4-COL CHAMFERED ARCHIVE WALL (ALL 151 PHOTOS)
+        ========================================================================= */}
+    <div class="galeri-archive-surface" id="arsip-lengkap">
+      <div class="container galeri-archive-section">
+        {/* Monumental Split Heading */}
+        <div class="galeri-archive-hero" data-archive-hero>
+          <p class="section-kicker tabular">BABAK 02 · INDEKS LENGKAP KURASI</p>
+          <h2 class="galeri-archive-hero__title">
+            <span class="tabular" data-archive-split-num>{GALLERY_PHOTOS.length} JEJAK</span>
+            <span class="galeri-archive-hero__sub" data-archive-split-sub>ANGKATAN 37</span>
+          </h2>
+          <p class="galeri-archive-hero__copy">
+            Seluruh momen murni dari folder <em>Khusus Manaahel</em> Semester 1 dan 2, tersimpan
+            lokal agar ringan dibuka tanpa bergantung pada server cloud arsip.
+          </p>
+        </div>
+
+        {/* View Switch + Search + Darkroom Control */}
+        <div class="galeri-archive-head">
           <div class="galeri-modes">
             <div class="zoom-pills" role="group" aria-label="Pilih tampilan arsip galeri">
               <button
@@ -113,319 +291,198 @@ const INITIAL_BATCH = 24;
               <span data-darkroom-label>Darkroom</span>
             </button>
           </div>
-        </div>
-      </div>
-    </div>
 
-    {/* =========================================================================
-        ACT 01: LANDO NORRIS FLOATING DEPTH SCATTER STAGE
-        ========================================================================= */}
-    <section class="scatter-stage" data-galeri-scatter aria-label="Panggung foto melayang pilihan">
-      <div class="scatter-stage__center" aria-hidden="true">
-        <span class="scatter-stage__kicker tabular">BABAK 01 · RUANG KEDALAMAN</span>
-        <p class="scatter-stage__num tabular">{GALLERY_PHOTOS.length}</p>
-        <p class="scatter-stage__sub">Momen pilihan Angkatan 37 · Klik bingkai untuk perbesar</p>
-      </div>
-
-      <div class="scatter-stage__field">
-        {
-          scatterPlates.map(({ photo, idx, slot }, order) => (
-            <button
-              type="button"
-              class="scatter-card"
-              style={`--s-top:${slot.top};--s-left:${slot.left};--s-w:${slot.width};--s-tilt:${slot.tilt}deg;`}
-              data-scatter-card
-              data-depth={slot.depth}
-              data-open-lightbox={idx}
-              aria-label={`Perbesar ${photo.title} (${photo.code})`}
-            >
-              <span class="scatter-card__frame">
-                <img
-                  src={photo.srcThumb}
-                  width={photo.width}
-                  height={photo.height}
-                  loading={order < 6 ? 'eager' : 'lazy'}
-                  decoding="async"
-                  alt={`${photo.title} · ${photo.location}`}
-                />
-              </span>
-              <span class="scatter-card__tag tabular" aria-hidden="true">
-                <span class="scatter-card__code">{photo.code}</span>
-                <span class="scatter-card__name">{photo.title}</span>
-              </span>
-            </button>
-          ))
-        }
-      </div>
-    </section>
-
-    {/* =========================================================================
-        ACT 02: MOTIONSITES DUAL-TRACK KINETIC CONTACT-SHEET RIBBON
-        ========================================================================= */}
-    <section class="kinetic-ribbons" data-galeri-ribbons aria-label="Pita film dokumenter berjalan">
-      <div class="container">
-        <div class="kinetic-ribbons__head">
-          <span class="section-kicker tabular">BABAK 02 · PITA KONTAK KINETIK</span>
-          <span class="kinetic-ribbons__hint tabular">Arahkan kursor untuk jeda · Klik bingkai untuk lightbox</span>
-        </div>
-      </div>
-
-      {/* Track 01: Drifts Left */}
-      <div class="ribbon-viewport" data-ribbon-track="left">
-        <div class="ribbon-belt">
-          {
-            [...ribbonTop, ...ribbonTop].map(({ photo, idx }, dupIdx) => (
-              <button
-                type="button"
-                class="ribbon-frame"
-                data-open-lightbox={idx}
-                tabindex={dupIdx >= ribbonTop.length ? -1 : 0}
-                aria-hidden={dupIdx >= ribbonTop.length ? 'true' : undefined}
-              >
-                <img
-                  src={photo.srcThumb}
-                  width={photo.width}
-                  height={photo.height}
-                  loading="lazy"
-                  decoding="async"
-                  alt={dupIdx >= ribbonTop.length ? '' : `Lihat ${photo.title} · ${photo.location}`}
-                />
-                <span class="ribbon-frame__cap tabular">{photo.code}</span>
-              </button>
-            ))
-          }
-        </div>
-      </div>
-
-      {/* Track 02: Drifts Right */}
-      <div class="ribbon-viewport" data-ribbon-track="right">
-        <div class="ribbon-belt ribbon-belt--reverse">
-          {
-            [...ribbonBottom, ...ribbonBottom].map(({ photo, idx }, dupIdx) => (
-              <button
-                type="button"
-                class="ribbon-frame"
-                data-open-lightbox={idx}
-                tabindex={dupIdx >= ribbonBottom.length ? -1 : 0}
-                aria-hidden={dupIdx >= ribbonBottom.length ? 'true' : undefined}
-              >
-                <img
-                  src={photo.srcThumb}
-                  width={photo.width}
-                  height={photo.height}
-                  loading="lazy"
-                  decoding="async"
-                  alt={dupIdx >= ribbonBottom.length ? '' : `Lihat ${photo.title} · ${photo.location}`}
-                />
-                <span class="ribbon-frame__cap tabular">{photo.code}</span>
-              </button>
-            ))
-          }
-        </div>
-      </div>
-    </section>
-
-    {/* =========================================================================
-        ACT 03: 151-PHOTO CURATED MEGA-ARCHIVE (WALL / INDEX + PROGRESSIVE LOAD)
-        ========================================================================= */}
-    <div class="container galeri-archive-section" id="arsip-lengkap">
-      <div class="galeri-archive-head">
-        <div>
-          <p class="section-kicker tabular">BABAK 03 · INDEKS LENGKAP KURASI</p>
-          <h2 class="galeri-archive-head__title">Jelajahi seluruh {GALLERY_PHOTOS.length} bingkai.</h2>
+          <label class="galeri-search">
+            <span class="sr-only">Cari momen galeri</span>
+            <input
+              type="search"
+              placeholder="Cari momen (mis. Daerah, Masjid, Academy)..."
+              data-gallery-search
+              autocomplete="off"
+            />
+          </label>
         </div>
 
-        <label class="galeri-search">
-          <span class="sr-only">Cari momen galeri</span>
-          <input
-            type="search"
-            placeholder="Cari momen (mis. Daerah, Photobooth, Masjid, Academy)..."
-            data-gallery-search
-            autocomplete="off"
-          />
-        </label>
-      </div>
-
-      {/* Category Filter Strip + Live Count */}
-      <div class="galeri-toolbar">
-        <div class="market-filters" role="group" aria-label="Filter kategori galeri">
-          {
-            GALLERY_CATEGORIES.map((cat, idx) => (
-              <button
-                type="button"
-                class:list={['zoom-pill', { 'is-active': idx === 0 }]}
-                data-gallery-filter={cat.id}
-                aria-pressed={idx === 0 ? 'true' : 'false'}
-              >
-                {cat.label}
-              </button>
-            ))
-          }
-        </div>
-        <span class="galeri-toolbar__count tabular" data-gallery-count>
-          Menampilkan {Math.min(INITIAL_BATCH, GALLERY_PHOTOS.length)} dari {GALLERY_PHOTOS.length} bingkai
-        </span>
-      </div>
-
-      {/* VIEW 01: EXHIBITION WALL (Progressive Batched Masonry) */}
-      <div class="galeri-wall" data-gallery-wall>
-        {
-          GALLERY_PHOTOS.map((photo, idx) => (
-            <figure
-              class:list={[
-                'galeri-plate',
-                {
-                  'galeri-plate--wide': photo.featured,
-                  'galeri-plate--portrait': photo.height > photo.width,
-                },
-              ]}
-              data-gallery-item
-              data-category={photo.category}
-              data-search-text={`${photo.title} ${photo.categoryLabel} ${photo.location} ${photo.period} ${photo.code}`.toLowerCase()}
-              data-photo-idx={idx}
-              hidden={idx >= INITIAL_BATCH}
-            >
-              <button
-                type="button"
-                class="galeri-plate__btn"
-                aria-label={`Perbesar foto ${photo.title}`}
-                data-open-lightbox={idx}
-              >
-                <img
-                  src={photo.featured ? photo.src : photo.srcThumb}
-                  width={photo.width}
-                  height={photo.height}
-                  loading="lazy"
-                  decoding="async"
-                  alt={`${photo.title} · ${photo.location}`}
-                  class="galeri-plate__img"
-                />
-              </button>
-              <figcaption class="galeri-plate__cap">
-                <span class="galeri-plate__title">{photo.title}</span>
-                <span class="galeri-plate__meta tabular">{photo.categoryLabel}</span>
-              </figcaption>
-            </figure>
-          ))
-        }
-      </div>
-
-      {/* Progressive Load Controls */}
-      <div class="galeri-loadmore" data-gallery-loadmore-wrap>
-        <button type="button" class="btn-editorial btn-editorial--ink" data-gallery-loadmore>
-          Muat 24 foto lagi (tersisa {Math.max(0, GALLERY_PHOTOS.length - INITIAL_BATCH)})
-        </button>
-        <button type="button" class="zoom-pill" data-gallery-showall>
-          Tampilkan Semua
-        </button>
-      </div>
-
-      {/* Empty Search State */}
-      <p class="galeri-empty" data-gallery-empty hidden>
-        Tidak ada momen yang cocok dengan pencarian tersebut. Coba kata kunci lain atau pilih "Semua Momen".
-      </p>
-
-      {/* VIEW 02: ARCHIVE INDEX (Tabular Swiss Specimen List + Hover Thumbnail Preview) */}
-      <div class="galeri-index-wrap" data-gallery-index hidden>
-        <div class="galeri-index-grid">
-          <ol class="galeri-index-list">
+        {/* Category Filter Strip + Live Count */}
+        <div class="galeri-toolbar">
+          <div class="market-filters" role="group" aria-label="Filter kategori galeri">
             {
-              GALLERY_PHOTOS.map((photo, idx) => (
-                <li
-                  class="galeri-index-item"
-                  data-gallery-row
-                  data-category={photo.category}
-                  data-search-text={`${photo.title} ${photo.categoryLabel} ${photo.location} ${photo.period} ${photo.code}`.toLowerCase()}
-                  data-photo-idx={idx}
+              GALLERY_CATEGORIES.map((cat, idx) => (
+                <button
+                  type="button"
+                  class:list={['zoom-pill', { 'is-active': idx === 0 }]}
+                  data-gallery-filter={cat.id}
+                  aria-pressed={idx === 0 ? 'true' : 'false'}
                 >
-                  <button
-                    type="button"
-                    class="galeri-index-row"
-                    data-open-lightbox={idx}
-                    data-preview-src={photo.srcThumb}
-                    data-preview-alt={photo.title}
-                    data-preview-cap={`${photo.period} · ${photo.location}`}
-                  >
-                    <span class="galeri-index-row__code tabular">{photo.code}</span>
-                    <span class="galeri-index-row__title">{photo.title}</span>
-                    <span class="galeri-index-row__cat">{photo.categoryLabel}</span>
-                    <span class="galeri-index-row__period tabular">{photo.period}</span>
-                    <span class="galeri-index-row__arrow" aria-hidden="true">↗</span>
-                  </button>
-                </li>
+                  {cat.label}
+                </button>
               ))
             }
-          </ol>
-
-          <aside class="galeri-index-stage" aria-hidden="true">
-            <div class="galeri-index-stage__frame">
-              <img
-                src={GALLERY_PHOTOS[0].srcThumb}
-                alt=""
-                width="480"
-                height="360"
-                data-index-preview-img
-              />
-            </div>
-            <p class="galeri-index-stage__cap tabular" data-index-preview-cap>
-              {GALLERY_PHOTOS[0].period} · {GALLERY_PHOTOS[0].location}
-            </p>
-          </aside>
+          </div>
+          <span class="galeri-toolbar__count tabular" data-gallery-count>
+            Menampilkan {Math.min(INITIAL_BATCH, GALLERY_PHOTOS.length)} dari {GALLERY_PHOTOS.length} bingkai
+          </span>
         </div>
+
+        {/* VIEW 01: STAGGERED 4-COL CHAMFERED EXHIBITION WALL */}
+        <div class="galeri-wall" data-gallery-wall>
+          {
+            GALLERY_PHOTOS.map((photo, idx) => (
+              <figure
+                class:list={[
+                  'galeri-plate',
+                  {
+                    'galeri-plate--portrait': photo.height > photo.width,
+                  },
+                ]}
+                data-gallery-item
+                data-category={photo.category}
+                data-search-text={`${photo.title} ${photo.categoryLabel} ${photo.location} ${photo.period} ${photo.code}`.toLowerCase()}
+                data-photo-idx={idx}
+                hidden={idx >= INITIAL_BATCH}
+              >
+                <button
+                  type="button"
+                  class="galeri-plate__btn"
+                  data-open-lightbox={idx}
+                >
+                  <img
+                    src={photo.featured ? photo.src : photo.srcThumb}
+                    width={photo.width}
+                    height={photo.height}
+                    loading="lazy"
+                    decoding="async"
+                    alt={`Perbesar ${photo.title} · ${photo.location}`}
+                    class="galeri-plate__img"
+                  />
+                  <span class="galeri-plate__notch tabular">{photo.code}</span>
+                </button>
+                <figcaption class="galeri-plate__cap">
+                  <span class="galeri-plate__title">{photo.title}</span>
+                  <span class="galeri-plate__meta tabular">{photo.categoryLabel}</span>
+                </figcaption>
+              </figure>
+            ))
+          }
+        </div>
+
+        {/* Progressive Load Controls */}
+        <div class="galeri-loadmore" data-gallery-loadmore-wrap>
+          <button type="button" class="btn-editorial btn-editorial--ink" data-gallery-loadmore>
+            Muat 24 foto lagi (tersisa {Math.max(0, GALLERY_PHOTOS.length - INITIAL_BATCH)})
+          </button>
+          <button type="button" class="zoom-pill" data-gallery-showall>
+            Tampilkan Semua
+          </button>
+        </div>
+
+        {/* Empty Search State */}
+        <p class="galeri-empty" data-gallery-empty hidden>
+          Tidak ada momen yang cocok dengan pencarian tersebut. Coba kata kunci lain atau pilih "Semua Momen".
+        </p>
+
+        {/* VIEW 02: ARCHIVE INDEX (Tabular Swiss Specimen List + Hover Thumbnail Preview) */}
+        <div class="galeri-index-wrap" data-gallery-index hidden>
+          <div class="galeri-index-grid">
+            <ol class="galeri-index-list">
+              {
+                GALLERY_PHOTOS.map((photo, idx) => (
+                  <li
+                    class="galeri-index-item"
+                    data-gallery-row
+                    data-category={photo.category}
+                    data-search-text={`${photo.title} ${photo.categoryLabel} ${photo.location} ${photo.period} ${photo.code}`.toLowerCase()}
+                    data-photo-idx={idx}
+                  >
+                    <button
+                      type="button"
+                      class="galeri-index-row"
+                      data-open-lightbox={idx}
+                      data-preview-src={photo.srcThumb}
+                      data-preview-alt={photo.title}
+                      data-preview-cap={`${photo.period} · ${photo.location}`}
+                    >
+                      <span class="galeri-index-row__code tabular">{photo.code}</span>
+                      <span class="galeri-index-row__title">{photo.title}</span>
+                      <span class="galeri-index-row__cat">{photo.categoryLabel}</span>
+                      <span class="galeri-index-row__period tabular">{photo.period}</span>
+                      <span class="galeri-index-row__arrow" aria-hidden="true">↗</span>
+                    </button>
+                  </li>
+                ))
+              }
+            </ol>
+
+            <aside class="galeri-index-stage" aria-hidden="true">
+              <div class="galeri-index-stage__frame">
+                <img
+                  src={GALLERY_PHOTOS[0].srcThumb}
+                  alt=""
+                  width="480"
+                  height="360"
+                  data-index-preview-img
+                />
+              </div>
+              <p class="galeri-index-stage__cap tabular" data-index-preview-cap>
+                {GALLERY_PHOTOS[0].period} · {GALLERY_PHOTOS[0].location}
+              </p>
+            </aside>
+          </div>
+        </div>
+
+        {/* Archive Gateway (Google Drive Primary Mirror + Nextcloud 256 GB Raw Archive) */}
+        <aside class="archive-gateway" aria-labelledby="gateway-title">
+          <div class="archive-gateway__intro">
+            <p class="section-kicker tabular">GERBANG ARSIP MENTAH · RESOLUSI PENUH</p>
+            <h2 id="gateway-title" class="archive-gateway__title">
+              Butuh ribuan foto mentah & video asli?
+            </h2>
+            <p class="archive-gateway__copy">
+              Halaman ini menampilkan {GALLERY_PHOTOS.length} kurasi pilihan yang selalu aktif. Untuk
+              mengunduh ribuan file mentah (Photobooth 700+ foto, video drone, dan arsip 2024 hingga
+              2026), gunakan salah satu pintu arsip resmi berikut.
+            </p>
+          </div>
+
+          <div class="archive-gateway__cards">
+            <a
+              href={site.socials.drive}
+              target="_blank"
+              rel="noopener noreferrer"
+              class="gateway-card gateway-card--primary"
+            >
+              <div class="gateway-card__top">
+                <span class="gateway-card__kicker tabular">MIRROR UTAMA</span>
+                <span class="dir-row__status is-stabil tabular">Stabil</span>
+              </div>
+              <h3 class="gateway-card__title">Google Drive · MNHL Generation</h3>
+              <p class="gateway-card__copy">
+                Akses paling stabil untuk Classmeeting 2025, Daurah 1447, Manaahel Academy, Pekan
+                Ukhuwwah, dan dokumentasi lama.
+              </p>
+              <span class="gateway-card__link">Buka Google Drive ↗</span>
+            </a>
+
+            <a
+              href={site.socials.nextcloud}
+              target="_blank"
+              rel="noopener noreferrer"
+              class="gateway-card"
+            >
+              <div class="gateway-card__top">
+                <span class="gateway-card__kicker tabular">ARSIP LENGKAP 256 GB</span>
+                <span class="dir-row__status is-berkala tabular">Berkala</span>
+              </div>
+              <h3 class="gateway-card__title">Cloud It · Nextcloud Semester 1 & 2</h3>
+              <p class="gateway-card__copy">
+                Penyimpanan mentah 256 GB berisi seluruh folder Khusus Manaahel & acara Ma'had. Jika
+                sedang gangguan sementara, coba kembali beberapa saat lagi.
+              </p>
+              <span class="gateway-card__link">Buka Cloud Arsip ↗</span>
+            </a>
+          </div>
+        </aside>
       </div>
-
-      {/* Archive Gateway (Google Drive Primary Mirror + Nextcloud 256 GB Raw Archive) */}
-      <aside class="archive-gateway" aria-labelledby="gateway-title">
-        <div class="archive-gateway__intro">
-          <p class="section-kicker tabular">GERBANG ARSIP MENTAH · RESOLUSI PENUH</p>
-          <h2 id="gateway-title" class="archive-gateway__title">
-            Butuh ribuan foto mentah & video asli?
-          </h2>
-          <p class="archive-gateway__copy">
-            Halaman ini menampilkan {GALLERY_PHOTOS.length} kurasi pilihan yang selalu aktif. Untuk
-            mengunduh ribuan file mentah (Photobooth 700+ foto, video drone, dan arsip 2024 hingga
-            2026), gunakan salah satu pintu arsip resmi berikut.
-          </p>
-        </div>
-
-        <div class="archive-gateway__cards">
-          <a
-            href={site.socials.drive}
-            target="_blank"
-            rel="noopener noreferrer"
-            class="gateway-card gateway-card--primary"
-          >
-            <div class="gateway-card__top">
-              <span class="gateway-card__kicker tabular">MIRROR UTAMA</span>
-              <span class="dir-row__status is-stabil tabular">Stabil</span>
-            </div>
-            <h3 class="gateway-card__title">Google Drive · MNHL Generation</h3>
-            <p class="gateway-card__copy">
-              Akses paling stabil untuk Classmeeting 2025, Daurah 1447, Manaahel Academy, Pekan
-              Ukhuwwah, dan dokumentasi lama.
-            </p>
-            <span class="gateway-card__link">Buka Google Drive ↗</span>
-          </a>
-
-          <a
-            href={site.socials.nextcloud}
-            target="_blank"
-            rel="noopener noreferrer"
-            class="gateway-card"
-          >
-            <div class="gateway-card__top">
-              <span class="gateway-card__kicker tabular">ARSIP LENGKAP 256 GB</span>
-              <span class="dir-row__status is-berkala tabular">Berkala</span>
-            </div>
-            <h3 class="gateway-card__title">Cloud It · Nextcloud Semester 1 & 2</h3>
-            <p class="gateway-card__copy">
-              Penyimpanan mentah 256 GB berisi seluruh folder Khusus Manaahel & acara Ma’had. Jika
-              sedang gangguan sementara, coba kembali beberapa saat lagi.
-            </p>
-            <span class="gateway-card__link">Buka Cloud Arsip ↗</span>
-          </a>
-        </div>
-      </aside>
     </div>
   </section>
 

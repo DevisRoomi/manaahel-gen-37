@@ -10,10 +10,12 @@ let galleryAbort: AbortController | null = null;
 let galleryCtx: gsap.Context | null = null;
 
 /**
- * 3-Act Mega-Galeri Motion & Archive Engine:
- * - Act 01: Lando Norris Floating Depth Scatter (scroll scrub depth + pointer parallax)
- * - Act 02: MotionSites Dual-Track Kinetic Contact-Sheet Ribbon (CSS GPU belt + scroll velocity nudge)
- * - Act 03: Progressive Batched Exhibition Wall <-> Archive Index + Quick Search + Darkroom + Lightbox
+ * Hybrid Lando Norris Continuous-Flow Gallery Engine:
+ * - Babak 01: Pinned Horizontal Camera Rail (alternating col+spacer, 0% overlap,
+ *             100% full-cohort photos, inner-frame parallax, Kufic contour drift,
+ *             scroll-scrubbed Gold Highlight Wipe, velocity micro-skew, live ruler).
+ * - Bridge:   Organic curved SVG transition Obsidian -> Warm Paper + split-counter glide.
+ * - Babak 02: Staggered 4-Col Chamfered Archive Wall <-> Archive Index + search + Darkroom + Lightbox.
  */
 export function initGallery(): void {
   const root = document.querySelector<HTMLElement>('[data-gallery-root]');
@@ -27,8 +29,8 @@ export function initGallery(): void {
   const viewBtns = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-gallery-view]'));
   const filterBtns = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-gallery-filter]'));
   const searchInput = root.querySelector<HTMLInputElement>('[data-gallery-search]');
-  const darkroomBtn = root.querySelector<HTMLButtonElement>('[data-darkroom-toggle]');
-  const darkroomLabel = root.querySelector<HTMLElement>('[data-darkroom-label]');
+  const darkroomBtns = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-darkroom-toggle]'));
+  const darkroomLabels = Array.from(root.querySelectorAll<HTMLElement>('[data-darkroom-label]'));
   const countEl = root.querySelector<HTMLElement>('[data-gallery-count]');
 
   const wallEl = root.querySelector<HTMLElement>('[data-gallery-wall]');
@@ -42,6 +44,19 @@ export function initGallery(): void {
   const indexRows = Array.from(root.querySelectorAll<HTMLElement>('[data-gallery-row]'));
   const previewImg = root.querySelector<HTMLImageElement>('[data-index-preview-img]');
   const previewCap = root.querySelector<HTMLElement>('[data-index-preview-cap]');
+
+  // Rail elements
+  const railStage = root.querySelector<HTMLElement>('[data-galeri-rail-stage]');
+  const railViewport = root.querySelector<HTMLElement>('[data-galeri-rail-viewport]');
+  const railTrack = root.querySelector<HTMLElement>('[data-galeri-rail-track]');
+  const railSlots = Array.from(root.querySelectorAll<HTMLElement>('[data-rail-slot]'));
+  const railProgressEl = root.querySelector<HTMLElement>('[data-rail-progress]');
+  const chapterBtns = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-rail-chapter-btn]'));
+  const contourSvg = root.querySelector<HTMLElement>('[data-galeri-contours]');
+  const highlightSweep = root.querySelector<HTMLElement>('[data-highlight-sweep] .rail-quote__wipe');
+  const archiveHero = root.querySelector<HTMLElement>('[data-archive-hero]');
+  const splitNum = root.querySelector<HTMLElement>('[data-archive-split-num]');
+  const splitSub = root.querySelector<HTMLElement>('[data-archive-split-sub]');
 
   // Lightbox elements
   const lb = document.getElementById('galeri-lightbox');
@@ -64,91 +79,243 @@ export function initGallery(): void {
   let activePos = 0;
   let lastTrigger: HTMLElement | null = null;
   let touchStartX = 0;
+  let railTrigger: ScrollTrigger | null = null;
+
+  const setActiveChapter = (chapterId: number) => {
+    chapterBtns.forEach((btn) => {
+      const active = Number(btn.dataset.railChapterBtn) === chapterId;
+      btn.classList.toggle('is-active', active);
+      btn.setAttribute('aria-pressed', String(active));
+    });
+  };
 
   // =========================================================================
-  // ACT 01 MOTION: LANDO NORRIS FLOATING DEPTH SCATTER
+  // BABAK 01 MOTION: PINNED HORIZONTAL CAMERA RAIL + INNER-FRAME PARALLAX
   // =========================================================================
-  const scatterStage = root.querySelector<HTMLElement>('[data-galeri-scatter]');
-  const scatterCards = Array.from(root.querySelectorAll<HTMLElement>('[data-scatter-card]'));
+  const getMaxScroll = () => {
+    if (!railTrack || !railViewport) return 0;
+    return Math.max(0, railTrack.scrollWidth - railViewport.clientWidth);
+  };
 
-  if (scatterStage && scatterCards.length && !prefersReducedMotion()) {
+  if (railStage && railViewport && railTrack && !prefersReducedMotion()) {
     galleryCtx = gsap.context(() => {
       const mm = gsap.matchMedia();
 
-      // Desktop: full 3-plane floating vertical scroll counter-drift + gentle pointer depth
+      // Desktop: full pinned horizontal camera rail with inner-frame parallax & color morph bridge
       mm.add('(min-width: 900px)', () => {
-        scatterCards.forEach((card, i) => {
-          const depth = Number(card.dataset.depth || 0.3);
-          const travel = Math.round(depth * 220);
-          const dir = i % 2 === 0 ? -1 : 1;
+        const railImgs = Array.from(railTrack.querySelectorAll<HTMLElement>('[data-rail-img]'));
+        const cardFrames = Array.from(railTrack.querySelectorAll<HTMLElement>('.rail-card__frame'));
+        const skewSetters = cardFrames.map((el) =>
+          gsap.quickTo(el, 'skewX', { duration: 0.45, ease: 'power3.out' })
+        );
+        let skewResetTimer: number | null = null;
 
+        const railTween = gsap.to(railTrack, {
+          x: () => -getMaxScroll(),
+          ease: 'none',
+          scrollTrigger: {
+            trigger: railStage,
+            start: 'top top',
+            end: () => `+=${Math.max(800, getMaxScroll())}`,
+            pin: true,
+            scrub: 0.72,
+            anticipatePin: 1,
+            invalidateOnRefresh: true,
+            onRefresh: (self) => {
+              railTrigger = self;
+            },
+            onUpdate: (self) => {
+              railTrigger = self;
+              if (railProgressEl) {
+                railProgressEl.style.transform = `scaleX(${self.progress.toFixed(4)})`;
+              }
+
+              // Track active chapter from track scroll offset
+              const currentX = self.progress * getMaxScroll();
+              const focusX = currentX + railViewport.clientWidth * 0.35;
+              let currentChapter = 1;
+              for (const slot of railSlots) {
+                if (slot.offsetLeft <= focusX) {
+                  currentChapter = Number(slot.dataset.chapter || currentChapter);
+                }
+              }
+              setActiveChapter(currentChapter);
+
+              // Subtle velocity micro-skew (clamped ±1.2deg, GPU-only)
+              const vel = self.getVelocity();
+              const skew = gsap.utils.clamp(-1.2, 1.2, vel / -2400);
+              for (let i = 0; i < skewSetters.length; i++) {
+                skewSetters[i](skew);
+              }
+              if (skewResetTimer) window.clearTimeout(skewResetTimer);
+              skewResetTimer = window.setTimeout(() => {
+                for (let i = 0; i < skewSetters.length; i++) {
+                  skewSetters[i](0);
+                }
+              }, 110);
+            },
+          },
+        });
+
+        railTrigger = railTween.scrollTrigger ?? null;
+
+        // Inner-frame parallax: frames stay locked, photos glide gently inside (never crops wide banners!)
+        railImgs.forEach((img) => {
+          const card = img.closest<HTMLElement>('[data-rail-card]');
+          const isBg = card?.dataset.plane === 'bg';
           gsap.fromTo(
-            card,
-            { y: dir * (travel * 0.45) },
+            img,
+            { xPercent: isBg ? -2.2 : -3.4 },
             {
-              y: -dir * (travel * 0.55),
+              xPercent: isBg ? 2.2 : 3.4,
               ease: 'none',
               scrollTrigger: {
-                trigger: scatterStage,
-                start: 'top bottom',
-                end: 'bottom top',
-                scrub: 0.9,
+                trigger: card || img,
+                containerAnimation: railTween,
+                start: 'left right',
+                end: 'right left',
+                scrub: true,
               },
             }
           );
         });
 
-        // Subtle pointer parallax on the inner frame (never fights scroll y on card!)
-        const frameSetters = scatterCards.map((card) => {
-          const frame = card.querySelector<HTMLElement>('.scatter-card__frame');
-          const depth = Number(card.dataset.depth || 0.3);
-          return {
-            depth,
-            xTo: frame ? gsap.quickTo(frame, 'x', { duration: 0.7, ease: 'power3.out' }) : null,
-            yTo: frame ? gsap.quickTo(frame, 'y', { duration: 0.7, ease: 'power3.out' }) : null,
-          };
-        });
+        // Subtle Kufic contour backdrop drift
+        if (contourSvg) {
+          gsap.fromTo(
+            contourSvg,
+            { xPercent: 0 },
+            {
+              xPercent: -7,
+              ease: 'none',
+              scrollTrigger: {
+                trigger: railStage,
+                start: 'top top',
+                end: () => `+=${Math.max(800, getMaxScroll())}`,
+                scrub: true,
+              },
+            }
+          );
+        }
 
-        const onPointerMove = (e: PointerEvent) => {
-          if (e.pointerType !== 'mouse') return;
-          const rect = scatterStage.getBoundingClientRect();
-          const nx = ((e.clientX - rect.left) / rect.width - 0.5) * 2;
-          const ny = ((e.clientY - rect.top) / rect.height - 0.5) * 2;
-          for (const item of frameSetters) {
-            item.xTo?.(nx * item.depth * 34);
-            item.yTo?.(ny * item.depth * 24);
-          }
+        // Scroll-scrubbed Gold Highlight Wipe on Arabic motto quote slot
+        if (highlightSweep) {
+          gsap.fromTo(
+            highlightSweep,
+            { scaleX: 0 },
+            {
+              scaleX: 1,
+              ease: 'none',
+              scrollTrigger: {
+                trigger: highlightSweep.closest('[data-rail-slot]') || highlightSweep,
+                containerAnimation: railTween,
+                start: 'left 82%',
+                end: 'center 42%',
+                scrub: true,
+              },
+            }
+          );
+        }
+
+        // Monumental split-counter opposing horizontal glide over curved bridge
+        if (archiveHero && splitNum && splitSub) {
+          gsap.fromTo(
+            splitNum,
+            { x: -24 },
+            {
+              x: 0,
+              ease: 'none',
+              scrollTrigger: {
+                trigger: archiveHero,
+                start: 'top bottom',
+                end: 'center 58%',
+                scrub: 0.7,
+              },
+            }
+          );
+          gsap.fromTo(
+            splitSub,
+            { x: 24 },
+            {
+              x: 0,
+              ease: 'none',
+              scrollTrigger: {
+                trigger: archiveHero,
+                start: 'top bottom',
+                end: 'center 58%',
+                scrub: 0.7,
+              },
+            }
+          );
+        }
+
+        // Clean up skew timer when matchMedia reverts
+        return () => {
+          railTrigger = null;
+          if (skewResetTimer) window.clearTimeout(skewResetTimer);
         };
-
-        const onPointerLeave = () => {
-          for (const item of frameSetters) {
-            item.xTo?.(0);
-            item.yTo?.(0);
-          }
-        };
-
-        scatterStage.addEventListener('pointermove', onPointerMove, { signal, passive: true });
-        scatterStage.addEventListener('pointerleave', onPointerLeave, { signal });
       });
 
-      // Gentle entrance stagger for Act 1 cards
-      gsap.from(scatterCards, {
-        opacity: 0,
-        scale: 0.92,
-        duration: 0.85,
-        stagger: { amount: 0.55, from: 'center' },
-        ease: 'power3.out',
-        clearProps: 'opacity,scale',
+      // Mobile / Tablet: native snap-scroll progress indicator without hijacking vertical scroll
+      mm.add('(max-width: 899px)', () => {
+        const onHorizontalScroll = () => {
+          const maxX = Math.max(1, railViewport.scrollWidth - railViewport.clientWidth);
+          const progress = gsap.utils.clamp(0, 1, railViewport.scrollLeft / maxX);
+          if (railProgressEl) {
+            railProgressEl.style.transform = `scaleX(${progress.toFixed(4)})`;
+          }
+          const focusX = railViewport.scrollLeft + railViewport.clientWidth * 0.35;
+          let currentChapter = 1;
+          for (const slot of railSlots) {
+            if (slot.offsetLeft <= focusX) {
+              currentChapter = Number(slot.dataset.chapter || currentChapter);
+            }
+          }
+          setActiveChapter(currentChapter);
+        };
+        railViewport.addEventListener('scroll', onHorizontalScroll, { passive: true, signal });
+        if (highlightSweep) {
+          gsap.set(highlightSweep, { scaleX: 1 });
+        }
+        return () => {
+          railViewport.removeEventListener('scroll', onHorizontalScroll);
+        };
       });
     }, root);
+  } else if (highlightSweep) {
+    gsap.set(highlightSweep, { scaleX: 1 });
   }
 
+  // Chapter Jump Buttons (Desktop scrolls pinned ScrollTrigger smoothly; Mobile scrolls viewport)
+  chapterBtns.forEach((btn) => {
+    btn.addEventListener(
+      'click',
+      () => {
+        const chId = Number(btn.dataset.railChapterBtn || 1);
+        const targetSlot = railSlots.find((s) => Number(s.dataset.chapter) === chId);
+        if (!targetSlot || !railViewport) return;
+        setActiveChapter(chId);
+
+        const maxScroll = getMaxScroll();
+        if (window.innerWidth >= 900 && railTrigger && maxScroll > 0) {
+          const ratio = gsap.utils.clamp(0, 1, Math.max(0, targetSlot.offsetLeft - 48) / maxScroll);
+          const destY = railTrigger.start + ratio * (railTrigger.end - railTrigger.start);
+          window.scrollTo({ top: destY, behavior: 'smooth' });
+        } else {
+          railViewport.scrollTo({ left: Math.max(0, targetSlot.offsetLeft - 20), behavior: 'smooth' });
+        }
+      },
+      { signal }
+    );
+  });
+
   // =========================================================================
-  // ACT 03 ARCHIVE: FILTERING, SEARCH, PROGRESSIVE BATCHING, VIEW SWITCH
+  // BABAK 02 ARCHIVE: FILTERING, SEARCH, PROGRESSIVE BATCHING, VIEW SWITCH
   // =========================================================================
   const syncArchiveView = () => {
     const q = searchQuery.trim().toLowerCase();
     matchingIndices = [];
+    let visiblePos = 0;
 
     wallItems.forEach((el) => {
       const idx = Number(el.dataset.photoIdx || 0);
@@ -158,9 +325,19 @@ export function initGallery(): void {
       if (match) {
         matchingIndices.push(idx);
         const pos = matchingIndices.length - 1;
-        el.hidden = pos >= visibleLimit;
+        const isHidden = pos >= visibleLimit;
+        el.hidden = isHidden;
+        if (!isHidden) {
+          // Staggered 4-column Hall-of-Fame offset: cols 2 & 4 drop subtly
+          const col = visiblePos % 4;
+          el.classList.toggle('is-col-even', col === 1 || col === 3);
+          visiblePos += 1;
+        } else {
+          el.classList.remove('is-col-even');
+        }
       } else {
         el.hidden = true;
+        el.classList.remove('is-col-even');
       }
     });
 
@@ -206,6 +383,9 @@ export function initGallery(): void {
     ScrollTrigger.refresh();
   };
 
+  // Initialize stagger classes immediately on load
+  syncArchiveView();
+
   // Switch View: Exhibition Wall <-> Archive Index
   viewBtns.forEach((btn) => {
     btn.addEventListener(
@@ -226,21 +406,28 @@ export function initGallery(): void {
     );
   });
 
-  // Darkroom Surface Toggle (syncs Header polarity cleanly across all 3 acts!)
-  darkroomBtn?.addEventListener(
-    'click',
-    () => {
-      const nextDark = root.dataset.surface !== 'dark';
-      root.dataset.surface = nextDark ? 'dark' : 'light';
-      darkroomBtn.setAttribute('aria-pressed', String(nextDark));
-      darkroomBtn.classList.toggle('is-active', nextDark);
-      if (darkroomLabel) darkroomLabel.textContent = nextDark ? 'Light Wall' : 'Darkroom';
-      if (header) {
-        header.classList.toggle('is-over-dark', nextDark);
-      }
-    },
-    { signal }
-  );
+  // Darkroom Surface Toggle (syncs BOTH toggle buttons + Header polarity cleanly)
+  darkroomBtns.forEach((btn) => {
+    btn.addEventListener(
+      'click',
+      () => {
+        const nextDark = root.dataset.surface !== 'dark';
+        root.dataset.surface = nextDark ? 'dark' : 'light';
+        darkroomBtns.forEach((b) => {
+          b.setAttribute('aria-pressed', String(nextDark));
+          b.classList.toggle('is-active', nextDark);
+        });
+        darkroomLabels.forEach((lbl) => {
+          lbl.textContent = nextDark ? 'Light Wall' : 'Darkroom';
+        });
+        if (header) {
+          header.classList.toggle('is-over-dark', nextDark);
+        }
+        window.dispatchEvent(new Event('scroll'));
+      },
+      { signal }
+    );
+  });
 
   // Category Filters
   filterBtns.forEach((btn) => {
@@ -305,7 +492,7 @@ export function initGallery(): void {
   });
 
   // =========================================================================
-  // FULL-SCREEN LIGHTBOX (WORKS ACROSS ALL 3 ACTS!)
+  // FULL-SCREEN LIGHTBOX (WORKS ACROSS BABAK 01 & BABAK 02!)
   // =========================================================================
   let lbPool: number[] = GALLERY_PHOTOS.map((_, i) => i);
 
@@ -333,8 +520,6 @@ export function initGallery(): void {
     if (!lb) return;
     lastTrigger = trigger ?? (document.activeElement as HTMLElement | null);
 
-    // If clicked inside filtered archive and photo is in matchingIndices, cycle filtered subset;
-    // otherwise cycle entire 151-photo collection seamlessly!
     const inFiltered = matchingIndices.includes(photoIdx);
     lbPool = inFiltered && matchingIndices.length > 0 ? matchingIndices : GALLERY_PHOTOS.map((_, i) => i);
     const pos = lbPool.indexOf(photoIdx);
@@ -363,7 +548,6 @@ export function initGallery(): void {
     renderLightbox();
   };
 
-  // Single delegated click handler for all [data-open-lightbox] triggers across Acts 1, 2 & 3!
   root.addEventListener(
     'click',
     (e) => {

@@ -32,58 +32,179 @@ export const GALLERY_CATEGORIES: readonly { id: 'all' | GalleryCategory; label: 
   { id: 'academy', label: 'Manaahel Academy' },
 ];
 
-/** Act 1 (Lando Norris Floating Depth Scatter) curated iconic IDs */
-export const SCATTER_IDS: readonly string[] = [
-  "koreografi-navy",
-  "daerah-05",
-  "pb-3726-12",
-  "alun-terakhir-03",
-  "tausiyah-salam-04",
-  "halal-bihalal-06",
-  "rapor-akhir-01",
-  "masro-sem2-03",
-  "koreo-latihan-02",
-  "beres-koreo-04",
-  "mading-sem2-01",
-  "pb-3726-01"
+export interface StoryPlate {
+  id: string;
+  plane: 'fg' | 'bg';
+  microLabel: string;
+  aspect: '16/10' | '4/3' | '3/4' | '16/9';
+  offset: 'top' | 'mid' | 'low';
+  hero?: boolean;
+}
+
+export interface StorySlot {
+  chapter: number;
+  kind: 'col' | 'spacer' | 'quote';
+  plates?: readonly StoryPlate[];
+  arabic?: string;
+  translation?: string;
+  note?: string;
+}
+
+export const STORY_CHAPTERS: readonly { id: number; code: string; label: string }[] = [
+  { id: 1, code: '01', label: 'Koreografi' },
+  { id: 2, code: '02', label: 'Latihan' },
+  { id: 3, code: '03', label: 'Serambi Masjid' },
+  { id: 4, code: '04', label: 'Malam 3726' },
+  { id: 5, code: '05', label: 'Majelis & Daerah' },
+  { id: 6, code: '06', label: 'Rapor Akhir' },
 ];
 
-/** Act 2 (MotionSites Dual-Track Kinetic Ribbon) curated candid strips */
-export const RIBBON_TOP_IDS: readonly string[] = [
-  "pb-3726-03",
-  "daerah-08",
-  "alun-terakhir-04",
-  "forum-navy-05",
-  "halal-bihalal-01",
-  "pb-3726-09",
-  "rapor-akhir-02",
-  "koreo-sore-02",
-  "hadiah-mnhl-04",
-  "daerah-10",
-  "pb-3726-15",
-  "acad-01",
-  "beres-koreo-03",
-  "alun-terakhir-05",
-  "tausiyah-salam-07",
-  "mading-sem1-03"
-];
-export const RIBBON_BOTTOM_IDS: readonly string[] = [
-  "daerah-09",
-  "pb-3726-11",
-  "koreo-latihan-05",
-  "halal-bihalal-02",
-  "alun-terakhir-01",
-  "pb-3726-07",
-  "hadiah-mnhl-05",
-  "rapor-akhir-06",
-  "forum-navy-12",
-  "daerah-12",
-  "pb-3726-19",
-  "masro-sem1-03",
-  "liga-nikon-04",
-  "bukber-adan-03",
-  "mading-sem2-06",
-  "acad-04"
+/**
+ * Babak 01 Continuous Horizontal Camera Rail (Alternating Column + Spacer Grid).
+ * Strictly curated from visually verified FULL-COHORT / mass-gathering photos of Angkatan 37.
+ * Zero solo portraits, zero duos, zero empty frames, zero overlapping coordinates.
+ */
+export const STORY_STREAM: readonly StorySlot[] = [
+  // Ch 01: Koreografi Akbar
+  {
+    chapter: 1,
+    kind: 'col',
+    plates: [
+      { id: 'koreografi-navy', plane: 'fg', microLabel: 'LAPANGAN · 2026', aspect: '16/9', offset: 'top', hero: true },
+      { id: 'koreo-sore-02', plane: 'fg', microLabel: 'SIMETRI · 3726', aspect: '4/3', offset: 'low' },
+    ],
+  },
+  {
+    chapter: 1,
+    kind: 'spacer',
+    plates: [
+      { id: 'koreografi-closeup', plane: 'bg', microLabel: 'DETAIL BARISAN', aspect: '16/10', offset: 'mid' },
+    ],
+  },
+
+  // Ch 02: Latihan & Formasi
+  {
+    chapter: 2,
+    kind: 'col',
+    plates: [
+      { id: 'koreografi-white', plane: 'fg', microLabel: 'FORMASI PUTIH · 2026', aspect: '16/10', offset: 'top' },
+      { id: 'koreo-latihan-02', plane: 'fg', microLabel: 'MAROON · SORE', aspect: '4/3', offset: 'low' },
+    ],
+  },
+  {
+    chapter: 2,
+    kind: 'spacer',
+    plates: [
+      { id: 'koreo-latihan-01', plane: 'bg', microLabel: 'UDARA · LATIHAN', aspect: '4/3', offset: 'top' },
+    ],
+  },
+
+  // Ch 03: Serambi Masjid Jami' Al-Furqon
+  {
+    chapter: 3,
+    kind: 'col',
+    plates: [
+      { id: 'fotbar-masjid', plane: 'fg', microLabel: "MASJID JAMI' · 2026", aspect: '16/10', offset: 'top', hero: true },
+      { id: 'fotbar-kelas3-02', plane: 'fg', microLabel: 'KELAS 3 · 2026', aspect: '16/9', offset: 'low' },
+    ],
+  },
+  {
+    chapter: 3,
+    kind: 'spacer',
+    plates: [
+      { id: 'koreo-sore-08', plane: 'bg', microLabel: 'DRONE · 3726', aspect: '4/3', offset: 'mid' },
+    ],
+  },
+
+  // Breathing Editorial Quote Slot (Scroll Gold Highlight Wipe)
+  {
+    chapter: 3,
+    kind: 'quote',
+    arabic: 'نَرْوِي الْحَيَاةَ بِالْخَيْرِ، وَنَرْوِي الْخَيْرَ بِالْمَنَاهِلِ',
+    translation: 'Kami menyirami kehidupan dengan kebaikan, dan menyirami kebaikan melalui Manaahel.',
+    note: '203 jiwa · Satu angkatan · Sidayu, Gresik',
+  },
+
+  // Ch 04: Malam & Halal bi Halal
+  {
+    chapter: 4,
+    kind: 'col',
+    plates: [
+      { id: 'halal-bihalal-06', plane: 'fg', microLabel: 'LINGKAR MALAM · 2026', aspect: '4/3', offset: 'top' },
+      { id: 'halal-bihalal-02', plane: 'fg', microLabel: 'HALAL BI HALAL · 2026', aspect: '3/4', offset: 'low' },
+    ],
+  },
+  {
+    chapter: 4,
+    kind: 'spacer',
+    plates: [
+      { id: 'halal-bihalal-01', plane: 'bg', microLabel: 'HALAMAN MALAM', aspect: '3/4', offset: 'mid' },
+    ],
+  },
+
+  // Ch 05: Majelis & Kontingen Daerah
+  {
+    chapter: 5,
+    kind: 'col',
+    plates: [
+      { id: 'kumpul-sem1-02', plane: 'fg', microLabel: 'MUSYAWARAH · 2025', aspect: '4/3', offset: 'top' },
+      { id: 'kumpul-sem1-01', plane: 'fg', microLabel: 'MAJELIS · 2025', aspect: '4/3', offset: 'low' },
+    ],
+  },
+  {
+    chapter: 5,
+    kind: 'spacer',
+    plates: [
+      { id: 'kumpul-sem1-03', plane: 'bg', microLabel: 'SAF MALAM', aspect: '4/3', offset: 'top' },
+    ],
+  },
+  {
+    chapter: 5,
+    kind: 'col',
+    plates: [
+      { id: 'daerah-08', plane: 'fg', microLabel: 'KONTINGEN · 2026', aspect: '4/3', offset: 'top' },
+      { id: 'daerah-11', plane: 'fg', microLabel: 'TRIBUN · 2026', aspect: '16/10', offset: 'low' },
+    ],
+  },
+  {
+    chapter: 5,
+    kind: 'spacer',
+    plates: [
+      { id: 'daerah-13', plane: 'bg', microLabel: 'ROMBONGAN DAERAH', aspect: '4/3', offset: 'mid' },
+    ],
+  },
+
+  // Ch 06: Salam, Kebersamaan & Rapor Akhir
+  {
+    chapter: 6,
+    kind: 'col',
+    plates: [
+      { id: 'tausiyah-salam-04', plane: 'fg', microLabel: 'TAUSIYAH · 2026', aspect: '4/3', offset: 'top' },
+      { id: 'mading-sem2-01', plane: 'fg', microLabel: 'KELAS 3 · MAROON', aspect: '4/3', offset: 'low' },
+    ],
+  },
+  {
+    chapter: 6,
+    kind: 'spacer',
+    plates: [
+      { id: 'tausiyah-salam-08', plane: 'bg', microLabel: 'JAS NAVY · 2026', aspect: '4/3', offset: 'low' },
+    ],
+  },
+  {
+    chapter: 6,
+    kind: 'col',
+    plates: [
+      { id: 'rapor-akhir-01', plane: 'fg', microLabel: 'RAPOR AKHIR · 2026', aspect: '16/10', offset: 'top', hero: true },
+      { id: 'rapor-akhir-03', plane: 'fg', microLabel: 'SERAMBI · 2026', aspect: '4/3', offset: 'low' },
+    ],
+  },
+  {
+    chapter: 6,
+    kind: 'spacer',
+    plates: [
+      { id: 'bukber-pekan-06', plane: 'bg', microLabel: 'BERBUKA BERSAMA', aspect: '4/3', offset: 'mid' },
+    ],
+  },
 ];
 
 /**
