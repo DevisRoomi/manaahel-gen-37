@@ -1,0 +1,60 @@
+---
+import { site } from '../data/site';
+
+const first = site.portals[0];
+---
+
+<section id="ekosistem" class="portal-section" aria-labelledby="portal-heading">
+  <div class="container">
+    <div class="portal__head" data-reveal="up">
+      <p class="section-kicker tabular">04 / Ekosistem Manaahel</p>
+      <h2 id="portal-heading" class="portal__title">
+        Jelajahi ruang lainnya.
+      </h2>
+    </div>
+
+    <div class="portal__grid" data-portal-index>
+      <ul class="portal__list">
+        {
+          site.portals.map((item, idx) => (
+            <li>
+              <a
+                href={item.href}
+                class:list={['portal__row', { 'is-active': idx === 0 }]}
+                data-portal-row
+                data-preview={item.preview}
+                data-preview-alt={item.previewAlt}
+                data-preview-cap={item.previewCap}
+              >
+                <span class="portal__row-idx tabular">{item.index}</span>
+                <span class="portal__row-body">
+                  <span class="portal__row-title">{item.title}</span>
+                  <span class="portal__row-sub">{item.subtitle}</span>
+                </span>
+                <span class="portal__row-arrow" aria-hidden="true">→</span>
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+
+      <figure class="portal__stage" aria-hidden="true">
+        <div class="portal__frame">
+          <img
+            src={first.preview}
+            width="1280"
+            height="960"
+            loading="lazy"
+            decoding="async"
+            alt={first.previewAlt}
+            class="portal__img"
+            data-portal-preview-img
+          />
+        </div>
+        <figcaption class="portal__cap tabular" data-portal-preview-cap>
+          {first.previewCap}
+        </figcaption>
+      </figure>
+    </div>
+  </div>
+</section>

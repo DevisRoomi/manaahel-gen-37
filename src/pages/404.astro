@@ -1,0 +1,24 @@
+---
+import Base from '../layouts/Base.astro';
+import Footer from '../components/Footer.astro';
+import ManaahelKuficSvg from '../components/ManaahelKuficSvg.astro';
+---
+
+<Base title="404 · Halaman Tidak Ditemukan" headerMode="light">
+  <section class="stub-page">
+    <div class="container stub-page__inner">
+      <div class="notfound-mark" aria-hidden="true">
+        <ManaahelKuficSvg strokeColor="currentColor" label="" />
+      </div>
+      <p class="section-kicker tabular">404 / TIDAK DITEMUKAN</p>
+      <h1 class="stub-page__title">Jejak halaman ini tidak ditemukan.</h1>
+      <p class="stub-page__copy">
+        Tautan yang kamu buka mungkin sudah berpindah atau tidak tersedia. Kembali ke beranda untuk menjelajahi Manaahel Generation 3726.
+      </p>
+      <div class="stub-page__actions">
+        <a href="/" class="stub-page__btn">← Kembali ke Beranda</a>
+      </div>
+    </div>
+  </section>
+  <Footer />
+</Base>

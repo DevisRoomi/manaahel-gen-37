@@ -1,0 +1,163 @@
+---
+import Base from '../layouts/Base.astro';
+import Footer from '../components/Footer.astro';
+import { ANNOUNCEMENTS, ECOSYSTEM_LINKS, FAQS, TIMELINE } from '../data/info';
+---
+
+<Base
+  title="Informasi & Pengumuman · Manaahel Generation 3726"
+  description="Pengumuman resmi Pendaftaran LIPIA S1 & I'dad Lughoh, informasi Blangko Ijazah Kemenag & Cap 3 Jari, linimasa Angkatan 37, FAQ, dan direktori kanal resmi Manaahel."
+  headerMode="light"
+>
+  <section class="info-page" aria-labelledby="info-title">
+    <div class="container">
+      <div class="info-head" data-reveal="up">
+        <p class="section-kicker tabular">PUSAT INFORMASI · ANGKATAN 37</p>
+        <h1 id="info-title" class="info-head__title">
+          Pengumuman resmi,<br />linimasa & tautan.
+        </h1>
+        <p class="info-head__copy">
+          Satu tempat bersih untuk informasi penting pasca-kelulusan Manaahel Generation 3726,
+          status tautan arsip, dan pertanyaan yang paling sering ditanyakan.
+        </p>
+      </div>
+
+      {/* 01 / Pinned Official Announcements (LIPIA & Ijazah Kemenag) */}
+      <div class="info-block">
+        <p class="info-block__label tabular">01 / Pengumuman Penting</p>
+        <div class="announce-grid">
+          {
+            ANNOUNCEMENTS.map((post) => (
+              <article class="announce-card" id={post.id} data-reveal="up">
+                <div class="announce-card__top">
+                  <span class="announce-card__tag tabular">{post.tag}</span>
+                  {post.pinned && <span class="announce-card__pin tabular">◆ Disematkan</span>}
+                </div>
+
+                <h2 class="announce-card__title">{post.title}</h2>
+                <p class="announce-card__summary">{post.summary}</p>
+
+                <ul class="announce-card__list">
+                  {post.details.map((line) => (
+                    <li>{line}</li>
+                  ))}
+                </ul>
+
+                {post.options && (
+                  <div class="announce-options">
+                    {post.options.map((opt) => (
+                      <div class="announce-option">
+                        <p class="announce-option__label tabular">{opt.label}</p>
+                        <p class="announce-option__text">{opt.text}</p>
+                      </div>
+                    ))}
+                  </div>
+                )}
+
+                {post.note && <p class="announce-card__note">{post.note}</p>}
+
+                <div class="announce-card__actions">
+                  <a
+                    href={post.primaryCta.href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="stub-page__btn"
+                  >
+                    {post.primaryCta.label} ↗
+                  </a>
+
+                  {post.secondaryCta && (
+                    <a
+                      href={post.secondaryCta.href}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      class="announce-card__sec u-draw"
+                    >
+                      {post.secondaryCta.label} ↗
+                    </a>
+                  )}
+                </div>
+              </article>
+            ))
+          }
+        </div>
+      </div>
+
+      {/* 02 / Chronological Milestone Timeline (Monet 100 style) */}
+      <div class="info-block">
+        <p class="info-block__label tabular">02 / Linimasa Angkatan 37</p>
+        <ol class="timeline-list">
+          {
+            TIMELINE.map((item) => (
+              <li class="timeline-row" data-reveal="up">
+                <span class="timeline-row__period tabular">{item.period}</span>
+                <div class="timeline-row__body">
+                  <h3 class="timeline-row__title">{item.title}</h3>
+                  <p class="timeline-row__copy">{item.copy}</p>
+                </div>
+              </li>
+            ))
+          }
+        </ol>
+      </div>
+
+      {/* 03 / Interactive Accordion FAQ (Fine Acts style) */}
+      <div class="info-block" data-faq-root>
+        <p class="info-block__label tabular">03 / Pertanyaan Umum</p>
+        <div class="faq-list">
+          {
+            FAQS.map((item, idx) => (
+              <div class="faq-item" data-reveal="up">
+                <button
+                  type="button"
+                  class="faq-trigger"
+                  data-faq-trigger
+                  aria-expanded={idx === 0 ? 'true' : 'false'}
+                  aria-controls={`faq-panel-${idx}`}
+                >
+                  <span>{item.q}</span>
+                  <span class="faq-trigger__icon" aria-hidden="true">+</span>
+                </button>
+                <div
+                  id={`faq-panel-${idx}`}
+                  class:list={['faq-panel', { 'is-open': idx === 0 }]}
+                  hidden={idx !== 0}
+                >
+                  <p>{item.a}</p>
+                </div>
+              </div>
+            ))
+          }
+        </div>
+      </div>
+
+      {/* 04 / Official Links & Archive Status Directory */}
+      <div class="info-block">
+        <p class="info-block__label tabular">04 / Direktori Kanal & Status Arsip</p>
+        <ul class="dir-list">
+          {
+            ECOSYSTEM_LINKS.map((link) => (
+              <li>
+                <a
+                  href={link.href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="dir-row"
+                >
+                  <span class="dir-row__name">{link.name}</span>
+                  <span class="dir-row__handle">{link.handle}</span>
+                  <span class:list={['dir-row__status tabular', `is-${link.status.toLowerCase()}`]}>
+                    {link.status}
+                  </span>
+                  <span class="dir-row__arrow" aria-hidden="true">↗</span>
+                </a>
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <Footer />
+</Base>

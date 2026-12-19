@@ -1,0 +1,32 @@
+---
+import ManaahelKuficSvg from './ManaahelKuficSvg.astro';
+import { site } from '../data/site';
+---
+
+<div id="preloader" role="status" aria-label="Memuat Manaahel Generation 3726">
+  <div class="preloader__grid" aria-hidden="true"></div>
+
+  <div class="preloader__stage" data-preloader-stage>
+    <div class="preloader__kufi-wrap" data-kufi-wrap>
+      <ManaahelKuficSvg
+        animated={true}
+        strokeColor="currentColor"
+        class="preloader__kufi-svg"
+        label="Kaligrafi Kufi Manaahel"
+      />
+    </div>
+
+    <div class="preloader__caption">
+      <span class="line-mask">
+        <span class="line-mask__inner preloader__wordmark" data-preloader-wordmark>
+          {site.shortName}
+        </span>
+      </span>
+      <span class="line-mask">
+        <span class="line-mask__inner preloader__sub tabular" data-preloader-sub>
+          Angkatan {site.generation} / {site.year}
+        </span>
+      </span>
+    </div>
+  </div>
+</div>

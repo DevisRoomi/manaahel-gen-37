@@ -1,0 +1,56 @@
+import { isAuthenticatedAdmin, jsonResponse } from '../_auth';
+
+export const onRequestGet: PagesFunction = async ({ request, env }) => {
+  if (!(await isAuthenticatedAdmin(request, env))) {
+    return jsonResponse({ ok: false, error: 'Unauthorized' }, 401);
+  }
+  if (!env.DB) {
+    return jsonResponse({ items: [], hasDb: false });
+  }
+  const { results } = await env.DB.prepare(
+    `SELECT * FROM karya_submissions ORDER BY CASE status WHEN 'pending' THEN 0 WHEN 'approved' THEN 1 ELSE 2 END, created_at DESC LIMIT 200`
+  ).all();
+  return jsonResponse({ items: results, hasDb: true });
+};
+
+export const onRequestPatch: PagesFunction = async ({ request, env }) => {
+  if (!(await isAuthenticatedAdmin(request, env))) {
+    return jsonResponse({ ok: false, error: 'Unauthorized' }, 401);
+  }
+  if (!env.DB) return jsonResponse({ ok: false, error: 'D1 tidak terhubung.' }, 503);
+
+  const body = (await request.json()) as { id?: string; status?: string };
+  const id = String(body.id || '').trim();
+  const status = String(body.status || '').trim();
+  if (!id || !['pending', 'approved', 'rejected'].includes(status)) {
+    return jsonResponse({ ok: false, error: 'ID atau status tidak valid.' }, 400);
+  }
+
+  await env.DB.prepare(
+    `UPDATE karya_submissions SET status = ?, reviewed_at = strftime('%Y-%m-%dT%H:%M:%SZ', 'now') WHERE id = ?`
+  )
+    .bind(status, id)
+    .run();
+
+  return jsonResponse({ ok: true, id, status });
+};
+
+export const onRequestDelete: PagesFunction = async ({ request, env }) => {
+  if (!(await isAuthenticatedAdmin(request, env))) {
+    return jsonResponse({ ok: false, error: 'Unauthorized' }, 401);
+  }
+  if (!env.DB) return jsonResponse({ ok: false, error: 'D1 tidak terhubung.' }, 503);
+
+  const id = new URL(request.url).searchParams.get('id')?.trim();
+  if (!id) return jsonResponse({ ok: false, error: 'Parameter id wajib diisi.' }, 400);
+
+  const row = await env.DB.prepare(`SELECT media_key FROM karya_submissions WHERE id = ?`)
+    .bind(id)
+    .first<{ media_key?: string }>();
+  if (row?.media_key && env.MEDIA_BUCKET) {
+    await env.MEDIA_BUCKET.delete(row.media_key);
+  }
+
+  await env.DB.prepare(`DELETE FROM karya_submissions WHERE id = ?`).bind(id).run();
+  return jsonResponse({ ok: true, id });
+};

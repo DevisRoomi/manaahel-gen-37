@@ -1,0 +1,74 @@
+---
+import { site } from '../data/site';
+import ManaahelKuficSvg from './ManaahelKuficSvg.astro';
+
+interface Props {
+  showReplay?: boolean;
+}
+
+const { showReplay = false } = Astro.props;
+---
+
+<footer id="footer" class="site-footer" data-dark-surface>
+  <div class="container">
+    <div class="site-footer__top">
+      <div class="site-footer__brand">
+        <ManaahelKuficSvg class="site-footer__mark" strokeColor="currentColor" label="" />
+        <div>
+          <p class="site-footer__eyebrow tabular">Angkatan {site.generation} / {site.year}</p>
+          <p class="site-footer__headline">
+            Manaahel Generation.
+          </p>
+        </div>
+      </div>
+
+      <div class="site-footer__cols">
+        <nav class="site-footer__links" aria-label="Tautan halaman">
+          {
+            site.nav.map((item) => (
+              <a href={item.href} class="u-draw">
+                {item.label}
+              </a>
+            ))
+          }
+        </nav>
+
+        <div class="site-footer__links site-footer__links--muted">
+          <a href={site.socials.instagram} target="_blank" rel="noopener noreferrer" class="u-draw">
+            @manaahelofficial
+          </a>
+          <a href={site.socials.academy} target="_blank" rel="noopener noreferrer" class="u-draw">
+            @manaahel.academy
+          </a>
+          <a href={site.socials.drive} target="_blank" rel="noopener noreferrer" class="u-draw">
+            Google Drive
+          </a>
+          <a href={site.socials.nextcloud} target="_blank" rel="noopener noreferrer" class="u-draw">
+            Cloud Arsip
+          </a>
+          {
+            showReplay && (
+              <button type="button" class="site-footer__replay u-draw" data-replay-intro>
+                Putar ulang intro
+              </button>
+            )
+          }
+        </div>
+      </div>
+    </div>
+
+    <div class="site-footer__bottom">
+      <div class="site-footer__institution">
+        <img
+          src="/brand/alfurqon-logo.png"
+          width="26"
+          height="26"
+          alt="Logo Ma'had Al-Furqon Al-Islami"
+          loading="lazy"
+        />
+        <span>{site.institution} · {site.location}</span>
+      </div>
+      <span class="tabular">MANAAHEL GENERATION {site.code}</span>
+    </div>
+  </div>
+</footer>

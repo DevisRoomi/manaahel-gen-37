@@ -1,0 +1,311 @@
+---
+import Base from '../layouts/Base.astro';
+import Footer from '../components/Footer.astro';
+import { KARYA_CATEGORIES, KARYA_WORKS } from '../data/karya';
+import { MEMBERS } from '../data/members';
+---
+
+<Base
+  title="Ruang Karya · Pameran & Unggah Karya Anggota Manaahel 3726"
+  description="Pameran terbuka tempat seluruh 203 anggota Manaahel Generation 3726 menampilkan karya desain, fotografi, kaligrafi, tulisan, video, dan teknologi secara gratis."
+  headerMode="light"
+>
+  <section class="karya-page" data-karya-root aria-labelledby="karya-title">
+    <div class="container">
+      <div class="karya-head" data-reveal="up">
+        <div>
+          <p class="section-kicker tabular">RUANG KARYA · PAMERAN ANGGOTA 3726</p>
+          <h1 id="karya-title" class="karya-head__title">
+            Panggung karya<br />anak Manaahel.
+          </h1>
+        </div>
+
+        <div class="karya-head__right">
+          <p class="karya-head__copy">
+            Ruang pameran gratis bagi seluruh anggota Angkatan 37 untuk memajang karya desain,
+            fotografi, kaligrafi, tulisan, video, maupun teknologi. Setiap kiriman baru akan melalui
+            tinjauan singkat sebelum tayang resmi.
+          </p>
+
+          <div class="karya-head__actions">
+            <button type="button" class="stub-page__btn" data-open-submit>
+              + Unggah Karya Gratis
+            </button>
+            <span class="karya-head__meta tabular" data-karya-count>
+              {KARYA_WORKS.length} karya terkurasi
+            </span>
+          </div>
+        </div>
+      </div>
+
+      {/* Category Filter Strip */}
+      <div class="karya-bar" data-reveal="up">
+        <div class="market-filters" role="group" aria-label="Filter kategori karya">
+          {
+            KARYA_CATEGORIES.map((cat, idx) => (
+              <button
+                type="button"
+                class:list={['zoom-pill', { 'is-active': idx === 0 }]}
+                data-karya-filter={cat.id}
+                aria-pressed={idx === 0 ? 'true' : 'false'}
+              >
+                {cat.label}
+              </button>
+            ))
+          }
+        </div>
+      </div>
+
+      {/* Pending Local Submissions Strip (populated dynamically when a member submits a draft) */}
+      <section class="karya-pending" data-pending-section hidden aria-labelledby="pending-title">
+        <div class="karya-pending__head">
+          <div>
+            <p class="section-kicker tabular">ANTREAN KIRIMANMU</p>
+            <h2 id="pending-title" class="karya-pending__title">Menunggu moderasi admin</h2>
+          </div>
+          <p class="karya-pending__note">
+            Tersimpan di perangkat ini sebagai draf antrean hingga backend Cloudflare D1 diaktifkan
+            pada tahap akhir.
+          </p>
+        </div>
+        <div class="karya-pending__list" data-pending-list></div>
+      </section>
+
+      {/* Curated Editorial Exhibition Grid */}
+      <div class="karya-grid" data-karya-grid>
+        {
+          KARYA_WORKS.map((work, idx) => (
+            <article
+              class:list={[
+                'karya-card',
+                {
+                  'karya-card--featured': idx === 0 || work.aspect === 'wide',
+                  'karya-card--portrait': work.aspect === 'portrait',
+                },
+              ]}
+              data-karya-card
+              data-karya-id={work.id}
+              data-category={work.category}
+              data-reveal="up"
+            >
+              <button
+                type="button"
+                class="karya-card__media"
+                aria-label={`Lihat detail karya ${work.title}`}
+                data-open-work={work.id}
+              >
+                <img
+                  src={work.image}
+                  srcset={`${work.imageMobile} 720w, ${work.image} 1200w`}
+                  sizes="(max-width: 959px) 92vw, 46vw"
+                  width="1200"
+                  height={work.aspect === 'portrait' ? '1500' : '900'}
+                  loading={idx < 2 ? 'eager' : 'lazy'}
+                  decoding="async"
+                  alt={`${work.title} oleh ${work.creator}`}
+                  class="karya-card__img"
+                />
+              </button>
+
+              <div class="karya-card__body">
+                <div class="karya-card__meta">
+                  <span class="karya-card__cat tabular">{work.categoryLabel}</span>
+                  <span class="karya-card__year tabular">{work.year}</span>
+                </div>
+                <h2 class="karya-card__title">{work.title}</h2>
+                <p class="karya-card__creator">Oleh {work.creator}</p>
+                <p class="karya-card__summary">{work.summary}</p>
+                <div class="karya-card__foot">
+                  <button
+                    type="button"
+                    class="lookbook-card__action u-draw"
+                    data-open-work={work.id}
+                  >
+                    Buka catatan karya →
+                  </button>
+                </div>
+              </div>
+            </article>
+          ))
+        }
+      </div>
+
+      {/* Empty state if filter yields 0 */}
+      <p class="karya-empty" data-karya-empty hidden>
+        Belum ada karya di kategori ini. Jadilah yang pertama mengunggah karyamu lewat tombol
+        <strong> Unggah Karya Gratis</strong> di atas.
+      </p>
+
+      {/* Open Call Banner */}
+      <aside class="market-callout" data-reveal="up">
+        <div>
+          <p class="section-kicker tabular">TERBUKA UNTUK 203 ANGGOTA</p>
+          <h2 class="market-callout__title">Punya poster, foto, tulisan, atau proyek koding?</h2>
+          <p class="market-callout__copy">
+            Unggah gratis tanpa perlu akun. Gambar otomatis dikompresi ringan ke format WebP langsung
+            di browser sebelum dikirim ke antrean kurasi.
+          </p>
+        </div>
+        <button type="button" class="stub-page__btn" data-open-submit>
+          Kirim Karyamu Sekarang →
+        </button>
+      </aside>
+    </div>
+  </section>
+
+  {/* Work Detail Modal */}
+  <div class="drawer-backdrop" data-karya-backdrop aria-hidden="true"></div>
+  <aside
+    id="karya-detail-drawer"
+    class="market-drawer"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="karya-detail-title"
+    aria-hidden="true"
+    inert
+  >
+    <div class="market-drawer__head">
+      <span class="market-drawer__code tabular" data-work-cat>KARYA</span>
+      <button type="button" class="market-drawer__close" data-close-karya aria-label="Tutup detail karya">
+        Tutup ✕
+      </button>
+    </div>
+
+    <div class="market-drawer__content" data-work-scroll>
+      <div class="market-drawer__media" data-work-media>
+        <img src="/media/market/tee-black-1200.webp" alt="" width="800" height="600" data-work-img />
+      </div>
+      <p class="market-drawer__badge tabular" data-work-year>2026</p>
+      <h2 id="karya-detail-title" class="market-drawer__title" data-work-title>Judul Karya</h2>
+      <p class="karya-drawer__creator" data-work-creator>Oleh Anggota Manaahel</p>
+      <p class="market-drawer__desc" data-work-summary></p>
+      <p class="karya-drawer__story" data-work-story></p>
+      <div class="karya-drawer__ext-wrap" data-work-ext-wrap hidden>
+        <a
+          href="#"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="market-drawer__wa"
+          data-work-ext
+        >
+          Buka Tautan Karya ↗
+        </a>
+      </div>
+    </div>
+  </aside>
+
+  {/* Free Member Submission Drawer */}
+  <aside
+    id="karya-submit-drawer"
+    class="market-drawer"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="karya-submit-title"
+    aria-hidden="true"
+    inert
+  >
+    <div class="market-drawer__head">
+      <span class="market-drawer__code tabular">KIRIM KARYA · GRATIS</span>
+      <button type="button" class="market-drawer__close" data-close-submit aria-label="Tutup formulir unggah karya">
+        Tutup ✕
+      </button>
+    </div>
+
+    <div class="market-drawer__content" data-submit-scroll>
+      <h2 id="karya-submit-title" class="market-drawer__title">Unggah Karya Anggota</h2>
+      <p class="market-drawer__desc">
+        Isi detail karyamu di bawah. Gambar sampul otomatis dikompresi ke WebP ringan langsung di
+        perangkatmu agar tetap hemat kuota dan cepat dimuat.
+      </p>
+
+      <form class="karya-form" data-karya-form novalidate>
+        <div class="karya-field">
+          <label for="karya-creator">Nama Lengkap Anggota</label>
+          <input
+            id="karya-creator"
+            name="creator"
+            type="text"
+            list="manaahel-members-datalist"
+            placeholder="Ketik namamu (terhubung daftar 203 nama)..."
+            required
+            autocomplete="name"
+          />
+          <datalist id="manaahel-members-datalist">
+            {MEMBERS.map((name) => <option value={name} />)}
+          </datalist>
+        </div>
+
+        <div class="karya-field">
+          <label for="karya-title-input">Judul Karya</label>
+          <input
+            id="karya-title-input"
+            name="title"
+            type="text"
+            placeholder="Contoh: Poster Dakwah Ramadhan / Esai Sidayu"
+            required
+            maxlength="90"
+          />
+        </div>
+
+        <div class="karya-field">
+          <label for="karya-category-input">Kategori</label>
+          <select id="karya-category-input" name="category" required>
+            <option value="desain">Desain Grafis & Brand</option>
+            <option value="foto">Fotografi & Dokumentasi</option>
+            <option value="kaligrafi">Kaligrafi & Tipografi Arab</option>
+            <option value="tulisan">Tulisan, Esai & Dakwah</option>
+            <option value="video">Video & Sinematografi</option>
+            <option value="teknologi">Teknologi, Web & Kode</option>
+          </select>
+        </div>
+
+        <div class="karya-field">
+          <label for="karya-summary-input">Cerita / Deskripsi Singkat</label>
+          <textarea
+            id="karya-summary-input"
+            name="summary"
+            rows="3"
+            placeholder="Ceritakan singkat latar belakang atau pesan di balik karyamu..."
+            required
+            maxlength="360"
+          ></textarea>
+        </div>
+
+        <div class="karya-field">
+          <label for="karya-link-input">Tautan Karya (Opsional)</label>
+          <input
+            id="karya-link-input"
+            name="externalUrl"
+            type="url"
+            placeholder="https://instagram.com/... atau https://github.com/..."
+          />
+        </div>
+
+        <div class="karya-field">
+          <label for="karya-file-input">Gambar Sampul (Opsional · Auto-kompres WebP)</label>
+          <input
+            id="karya-file-input"
+            name="cover"
+            type="file"
+            accept="image/jpeg,image/png,image/webp"
+            class="karya-file-input"
+          />
+          <p class="karya-field__hint" data-file-meta>
+            Format JPG/PNG/WebP. Otomatis diperkecil ke lebar maks 1200px sebelum dikirim.
+          </p>
+          <div class="karya-upload-preview" data-upload-preview hidden>
+            <img src="" alt="Pratinjau gambar yang akan diunggah" data-upload-preview-img />
+          </div>
+        </div>
+
+        <p class="karya-form__status" data-form-status role="status" aria-live="polite"></p>
+
+        <button type="submit" class="market-drawer__wa karya-form__submit">
+          Kirim ke Antrean Moderasi →
+        </button>
+      </form>
+    </div>
+  </aside>
+
+  <Footer />
+</Base>

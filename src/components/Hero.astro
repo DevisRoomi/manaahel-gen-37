@@ -1,0 +1,165 @@
+---
+import { site } from '../data/site';
+import ManaahelKuficSvg from './ManaahelKuficSvg.astro';
+---
+
+<section id="hero" class="hero-cinema" data-dark-surface aria-labelledby="hero-title">
+  {/* Layer 0: Full-bleed DJI Aerial Drone Video with Parallax Depth */}
+  <div class="hero-cinema__media" data-hero-bg aria-hidden="true">
+    <video
+      class="hero-cinema__video"
+      autoplay
+      muted
+      loop
+      playsinline
+      preload="metadata"
+      poster="/media/hero/koreografi-aerial-poster.webp"
+      data-hero-video
+    >
+      <source src="/media/hero/koreografi-aerial.mp4" type="video/mp4" />
+    </video>
+    <div class="hero-cinema__scrim"></div>
+  </div>
+
+  {/* Layer 1: Floating Kufic Watermark drifting at intermediate parallax speed */}
+  <div class="hero-cinema__watermark" data-hero-watermark aria-hidden="true">
+    <ManaahelKuficSvg strokeColor="currentColor" label="" />
+  </div>
+
+  {/* Layer 2: Pure Cinematic Editorial Typography (Zero Button / Stat Clutter) */}
+  <div class="container hero-cinema__inner">
+    <div class="hero-cinema__top" data-intro-fade>
+      <span class="hero-cinema__tag tabular">
+        ANGKATAN {site.generation} / {site.year}
+      </span>
+      <span class="hero-cinema__place">
+        {site.institution} · {site.location}
+      </span>
+    </div>
+
+    <div class="hero-cinema__center" data-hero-foreground>
+      <h1 id="hero-title" class="hero-cinema__title">
+        <span class="line-mask">
+          <span class="line-mask__inner" data-intro-line>MANAAHEL</span>
+        </span>{' '}
+        <span class="line-mask">
+          <span class="line-mask__inner hero-cinema__title-light" data-intro-line>GENERATION.</span>
+        </span>
+      </h1>
+
+      <div class="hero-cinema__hadith" data-intro-fade>
+        <p class="hero-cinema__ar" dir="rtl" lang="ar">
+          {site.mottoArHero}
+        </p>
+        <p class="hero-cinema__meaning">
+          “{site.mottoIdHero}” <span class="hero-cinema__rawi">· {site.mottoSourceHero}</span>
+        </p>
+      </div>
+    </div>
+
+    <div class="hero-cinema__bottom" data-intro-fade>
+      <div class="hero-cinema__stats tabular">
+        <span><strong>37</strong> Angkatan</span>
+        <span><strong>2026</strong> Lulusan</span>
+      </div>
+
+      <a href="#opening-plates" data-scroll-to="#opening-plates" class="scroll-cue scroll-cue--light">
+        <span>Gulir</span>
+        <span class="scroll-cue__track" aria-hidden="true">
+          <span class="scroll-cue__bar" data-scroll-cue-bar></span>
+        </span>
+      </a>
+    </div>
+  </div>
+</section>
+
+<section id="opening-plates" class="parallax-stage" aria-labelledby="plates-heading">
+  {/* Horizontal scroll-scrubbed wireframe typographic ribbon */}
+  <div class="parallax-stage__ribbon" aria-hidden="true">
+    <div class="parallax-stage__ribbon-track" data-ribbon-track>
+      <span>MANAAHEL 3726</span>
+      <span class="ribbon-sep">◆</span>
+      <span>AL-FURQON AL-ISLAMI</span>
+      <span class="ribbon-sep">◆</span>
+      <span>خَيْرُ النَّاسِ أَنْفَعُهُمْ لِلنَّاسِ</span>
+      <span class="ribbon-sep">◆</span>
+      <span>SIDAYU GRESIK</span>
+    </div>
+  </div>
+
+  <div class="container">
+    <div class="parallax-stage__head" data-reveal="up">
+      <p class="parallax-stage__kicker tabular">01 / Bingkai Aerial</p>
+      <h2 id="plates-heading" class="parallax-stage__heading">
+        Satu barisan,<br />beragam jejak.
+      </h2>
+    </div>
+
+    {/* Organic Moorish Arch Portal expanding on scroll */}
+    <figure class="arch-portal" data-arch-portal>
+      <div class="arch-portal__frame" data-arch-frame>
+        <img
+          src="/media/hero/koreografi-closeup-1800.webp"
+          srcset="/media/hero/koreografi-closeup-900.webp 900w, /media/hero/koreografi-closeup-1800.webp 1800w"
+          sizes="92vw"
+          width="1800"
+          height="1350"
+          loading="lazy"
+          decoding="async"
+          alt="Potret dekat barisan penuh Angkatan 37 Manaahel Generation mengenakan jas navy bersama spanduk Manaahel Generation"
+          class="arch-portal__img"
+          data-arch-img
+        />
+      </div>
+      <figcaption class="arch-portal__meta tabular">
+        <span>KOREOGRAFI MANAAHEL · FORMASI JAS NAVY</span>
+        <span>DJI AERIAL · 2026</span>
+      </figcaption>
+    </figure>
+
+    {/* Counter-Parallax Organic Gallery Plates */}
+    <div class="organic-plates">
+      <figure class="organic-plates__item organic-plates__item--left" data-parallax-card="-12">
+        <div class="organic-plates__frame organic-plates__frame--tall">
+          <img
+            src="/media/hero/koreografi-white-1800.webp"
+            srcset="/media/hero/koreografi-white-900.webp 900w, /media/hero/koreografi-white-1800.webp 1800w"
+            sizes="(max-width: 819px) 92vw, 42vw"
+            width="1800"
+            height="1350"
+            loading="lazy"
+            decoding="async"
+            alt="Formasi seragam putih Angkatan 37 Manaahel Generation dari sudut tinggi drone"
+            class="organic-plates__img"
+            data-parallax-img
+          />
+        </div>
+        <figcaption class="organic-plates__caption tabular">
+          <span class="organic-plates__title">Formasi Putih Koreografi</span>
+          <span>PLATE 02 / 2026</span>
+        </figcaption>
+      </figure>
+
+      <figure class="organic-plates__item organic-plates__item--right" data-parallax-card="10">
+        <div class="organic-plates__frame organic-plates__frame--wide">
+          <img
+            src="/media/hero/fotbar-masjid-1800.webp"
+            srcset="/media/hero/fotbar-masjid-900.webp 900w, /media/hero/fotbar-masjid-1800.webp 1800w"
+            sizes="(max-width: 819px) 92vw, 52vw"
+            width="1800"
+            height="1013"
+            loading="lazy"
+            decoding="async"
+            alt="Foto bersama santri kelas 3 Manaahel Generation di halaman Masjid Jami' Al-Furqon Sidayu"
+            class="organic-plates__img"
+            data-parallax-img
+          />
+        </div>
+        <figcaption class="organic-plates__caption tabular">
+          <span class="organic-plates__title">Masjid Jami' Al-Furqon, Foto Bersama</span>
+          <span>PLATE 03 / 27.05.2026</span>
+        </figcaption>
+      </figure>
+    </div>
+  </div>
+</section>

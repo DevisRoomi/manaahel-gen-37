@@ -1,0 +1,335 @@
+---
+import Base from '../layouts/Base.astro';
+import ManaahelKuficSvg from '../components/ManaahelKuficSvg.astro';
+import { MARKET_PRODUCTS } from '../data/market';
+import { ANNOUNCEMENTS } from '../data/info';
+import { KARYA_WORKS } from '../data/karya';
+import { GALLERY_PHOTOS } from '../data/gallery';
+---
+
+<Base
+  title="Studio Internal · Manaahel 3726"
+  description="Panel internal tersembunyi untuk moderasi karya, pengumuman, katalog, dan unggahan galeri Manaahel 3726."
+  theme="obsidian"
+  noindex={true}
+  hideHeader={true}
+>
+  <section class="studio-page" data-admin-root aria-labelledby="studio-heading">
+    <div class="container">
+      {/* Compact Internal Top Bar */}
+      <header class="studio-bar">
+        <div class="studio-bar__brand">
+          <span class="studio-bar__mark" aria-hidden="true">
+            <ManaahelKuficSvg strokeColor="currentColor" label="" />
+          </span>
+          <div>
+            <p class="studio-bar__kicker tabular">JALUR INTERNAL · NOINDEX</p>
+            <h1 id="studio-heading" class="studio-bar__title">Studio Manaahel 3726</h1>
+          </div>
+        </div>
+
+        <div class="studio-bar__actions">
+          <span class="studio-env-pill tabular" data-admin-env>Memeriksa server...</span>
+          <a href="/" class="studio-link">← Kembali ke Situs</a>
+          <button type="button" class="studio-btn studio-btn--ghost" data-admin-logout hidden>
+            Keluar Sesi
+          </button>
+        </div>
+      </header>
+
+      {/* LOGIN GATE */}
+      <div class="studio-gate" data-admin-gate>
+        <div class="studio-gate__card">
+          <p class="studio-bar__kicker tabular">OTENTIKASI PENGURUS INTI</p>
+          <h2 class="studio-gate__title">Masuk ke Panel Kurasi</h2>
+          <p class="studio-gate__copy">
+            Halaman ini tidak tertaut dari menu publik maupun mesin pencari. Gunakan kata sandi
+            administrator yang terdaftar pada Cloudflare Pages Environment.
+          </p>
+
+          <form class="studio-form" data-admin-login-form>
+            <label class="studio-field">
+              <span>Kunci Akses Studio</span>
+              <input
+                type="password"
+                name="password"
+                autocomplete="current-password"
+                placeholder="Masukkan kata sandi studio"
+                required
+              />
+            </label>
+
+            <p class="studio-feedback" data-admin-login-msg role="status" aria-live="polite"></p>
+
+            <div class="studio-gate__btns">
+              <button type="submit" class="studio-btn studio-btn--gold">Buka Studio →</button>
+              <button
+                type="button"
+                class="studio-btn studio-btn--ghost"
+                data-admin-local-btn
+                hidden
+              >
+                Mode Pratinjau Lokal
+              </button>
+            </div>
+          </form>
+        </div>
+      </div>
+
+      {/* AUTHENTICATED STUDIO WORKSPACE */}
+      <div class="studio-app" data-admin-app hidden>
+        {/* Summary KPI Strip */}
+        <div class="studio-stats" aria-label="Ringkasan data situs">
+          <div class="studio-stat">
+            <span class="studio-stat__label tabular">KARYA MENUNGGU</span>
+            <strong class="studio-stat__val tabular" data-stat-pending>0</strong>
+          </div>
+          <div class="studio-stat">
+            <span class="studio-stat__label tabular">KARYA TERBIT</span>
+            <strong class="studio-stat__val tabular" data-stat-karya>{KARYA_WORKS.length}</strong>
+          </div>
+          <div class="studio-stat">
+            <span class="studio-stat__label tabular">PENGUMUMAN</span>
+            <strong class="studio-stat__val tabular" data-stat-info>{ANNOUNCEMENTS.length}</strong>
+          </div>
+          <div class="studio-stat">
+            <span class="studio-stat__label tabular">KATALOG MARKET</span>
+            <strong class="studio-stat__val tabular" data-stat-market>{MARKET_PRODUCTS.length}</strong>
+          </div>
+          <div class="studio-stat">
+            <span class="studio-stat__label tabular">FOTO GALERI</span>
+            <strong class="studio-stat__val tabular" data-stat-galeri>{GALLERY_PHOTOS.length}</strong>
+          </div>
+        </div>
+
+        {/* Workspace Navigation Tabs */}
+        <div class="studio-tabs" role="tablist" aria-label="Modul administrasi">
+          <button
+            type="button"
+            role="tab"
+            class="studio-tab is-active"
+            aria-selected="true"
+            data-studio-tab="karya"
+          >
+            Moderasi Karya
+          </button>
+          <button
+            type="button"
+            role="tab"
+            class="studio-tab"
+            aria-selected="false"
+            data-studio-tab="info"
+          >
+            Kelola /info
+          </button>
+          <button
+            type="button"
+            role="tab"
+            class="studio-tab"
+            aria-selected="false"
+            data-studio-tab="market"
+          >
+            Kelola /market
+          </button>
+          <button
+            type="button"
+            role="tab"
+            class="studio-tab"
+            aria-selected="false"
+            data-studio-tab="galeri"
+          >
+            Unggah Foto R2
+          </button>
+        </div>
+
+        <p class="studio-toast" data-admin-toast role="status" aria-live="polite" hidden></p>
+
+        {/* TAB 01: MODERASI KARYA */}
+        <section class="studio-panel" data-studio-panel="karya">
+          <div class="studio-panel__head">
+            <div>
+              <h2 class="studio-panel__title">Antrean Moderasi Karya</h2>
+              <p class="studio-panel__desc">
+                Setujui karya kiriman teman-teman Angkatan 37 sebelum tampil publik di halaman /karya.
+              </p>
+            </div>
+            <button type="button" class="studio-btn studio-btn--ghost" data-refresh-all>
+              Muat Ulang Data
+            </button>
+          </div>
+
+          <div class="studio-list" data-karya-list></div>
+        </section>
+
+        {/* TAB 02: KELOLA /INFO */}
+        <section class="studio-panel" data-studio-panel="info" hidden>
+          <div class="studio-split">
+            <form class="studio-card studio-form" data-info-form>
+              <h2 class="studio-panel__title">Terbitkan Pengumuman Baru</h2>
+              <label class="studio-field">
+                <span>Judul Pengumuman</span>
+                <input type="text" name="title" required maxlength="140" placeholder="Contoh: Jadwal Pengambilan Legalisir Gelombang 2" />
+              </label>
+
+              <div class="studio-row-2">
+                <label class="studio-field">
+                  <span>Kategori</span>
+                  <select name="category">
+                    <option value="penting">Penting</option>
+                    <option value="pendidikan">Pendidikan</option>
+                    <option value="administrasi">Administrasi</option>
+                    <option value="agenda">Agenda</option>
+                  </select>
+                </label>
+                <label class="studio-check">
+                  <input type="checkbox" name="pinned" />
+                  <span>Sematkan di Paling Atas (Pinned)</span>
+                </label>
+              </div>
+
+              <label class="studio-field">
+                <span>Ringkasan Singkat</span>
+                <textarea name="summary" rows="2" required maxlength="360" placeholder="Ringkasan 1-2 kalimat yang tampil di kartu pengumuman..."></textarea>
+              </label>
+
+              <label class="studio-field">
+                <span>Isi Lengkap (pisahkan paragraf dengan Enter)</span>
+                <textarea name="body" rows="4" placeholder="Detail informasi, syarat, atau langkah konfirmasi..."></textarea>
+              </label>
+
+              <div class="studio-row-2">
+                <label class="studio-field">
+                  <span>Label Tombol Tautan (opsional)</span>
+                  <input type="text" name="ctaLabel" placeholder="Isi Formulir Resmi" />
+                </label>
+                <label class="studio-field">
+                  <span>URL Tautan (opsional)</span>
+                  <input type="url" name="ctaUrl" placeholder="https://forms.gle/..." />
+                </label>
+              </div>
+
+              <button type="submit" class="studio-btn studio-btn--gold">Simpan Pengumuman</button>
+            </form>
+
+            <div class="studio-card">
+              <h3 class="studio-subhead">Pengumuman Aktif (D1 & Statis)</h3>
+              <div class="studio-list" data-info-list></div>
+            </div>
+          </div>
+        </section>
+
+        {/* TAB 03: KELOLA /MARKET */}
+        <section class="studio-panel" data-studio-panel="market" hidden>
+          <div class="studio-split">
+            <form class="studio-card studio-form" data-market-form>
+              <h2 class="studio-panel__title">Tambah Produk Katalog</h2>
+              <label class="studio-field">
+                <span>Nama Produk</span>
+                <input type="text" name="name" required maxlength="120" placeholder="Contoh: Tote Bag Kanvas Manaahel 3726" />
+              </label>
+
+              <div class="studio-row-2">
+                <label class="studio-field">
+                  <span>Kategori</span>
+                  <select name="category">
+                    <option value="apparel">Apparel</option>
+                    <option value="drinkware">Drinkware</option>
+                    <option value="bundle">Paket Koleksi</option>
+                  </select>
+                </label>
+                <label class="studio-field">
+                  <span>Status</span>
+                  <select name="status">
+                    <option value="available">Tersedia</option>
+                    <option value="preorder">Pre-Order</option>
+                    <option value="soldout">Habis</option>
+                  </select>
+                </label>
+              </div>
+
+              <div class="studio-row-2">
+                <label class="studio-field">
+                  <span>Label Harga</span>
+                  <input type="text" name="priceLabel" required placeholder="Rp 125.000" />
+                </label>
+                <label class="studio-field">
+                  <span>Path / URL Foto Produk</span>
+                  <input type="text" name="imageUrl" value="/media/market/tee-white-1200.webp" />
+                </label>
+              </div>
+
+              <label class="studio-field">
+                <span>Deskripsi Singkat</span>
+                <textarea name="description" rows="3" required maxlength="320" placeholder="Bahan, ukuran, atau rincian paket produk..."></textarea>
+              </label>
+
+              <button type="submit" class="studio-btn studio-btn--gold">Tambahkan ke Katalog</button>
+            </form>
+
+            <div class="studio-card">
+              <h3 class="studio-subhead">Daftar Produk Katalog</h3>
+              <div class="studio-list" data-market-list></div>
+            </div>
+          </div>
+        </section>
+
+        {/* TAB 04: UNGGAH FOTO GALERI (R2) */}
+        <section class="studio-panel" data-studio-panel="galeri" hidden>
+          <div class="studio-split">
+            <form class="studio-card studio-form" data-galeri-form>
+              <h2 class="studio-panel__title">Unggah Foto Tambahan (Cloudflare R2)</h2>
+              <p class="studio-panel__desc">
+                Foto otomatis dikompresi ke WebP di browser sebelum dikirim ke Cloudflare R2 (kuota gratis 10 GB, 0 egress).
+              </p>
+
+              <label class="studio-field">
+                <span>Judul Momen</span>
+                <input type="text" name="title" required maxlength="120" placeholder="Contoh: Reuni Perdana Manaahel 3726" />
+              </label>
+
+              <div class="studio-row-2">
+                <label class="studio-field">
+                  <span>Kategori</span>
+                  <select name="category">
+                    <option value="koreografi">Koreografi & Formasi</option>
+                    <option value="kebersamaan">Forum & Kebersamaan</option>
+                    <option value="daerah">Potret Daerah</option>
+                    <option value="panggung">Panggung & Acara</option>
+                    <option value="potret">Photobooth & Mading</option>
+                    <option value="academy">Manaahel Academy</option>
+                  </select>
+                </label>
+                <label class="studio-field">
+                  <span>Periode</span>
+                  <input type="text" name="period" value="Semester 2 · 2026" />
+                </label>
+              </div>
+
+              <label class="studio-field">
+                <span>Lokasi</span>
+                <input type="text" name="location" value="Ma'had Al-Furqon, Sidayu" />
+              </label>
+
+              <label class="studio-field">
+                <span>Keterangan Singkat</span>
+                <textarea name="caption" rows="2" maxlength="260" placeholder="Cerita singkat di balik foto ini..."></textarea>
+              </label>
+
+              <label class="studio-field">
+                <span>Pilih Berkas Foto (JPG / PNG / WebP)</span>
+                <input type="file" name="file" accept="image/*" required />
+              </label>
+
+              <button type="submit" class="studio-btn studio-btn--gold">Kompres & Unggah ke R2</button>
+            </form>
+
+            <div class="studio-card">
+              <h3 class="studio-subhead">Unggahan Dinamis Cloudflare R2</h3>
+              <div class="studio-list" data-galeri-list></div>
+            </div>
+          </div>
+        </section>
+      </div>
+    </div>
+  </section>
+</Base>

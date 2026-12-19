@@ -1,0 +1,135 @@
+---
+import { MEMBER_ENTRIES } from '../data/members';
+
+// Split 203 unique members into 7 balanced typographic bands purely for alternating scroll-parallax drift
+// (zero numbers, zero class labels, continuous alphabetical order A-Z)
+const BAND_COUNT = 7;
+const perBand = Math.ceil(MEMBER_ENTRIES.length / BAND_COUNT);
+const bands = Array.from({ length: BAND_COUNT }, (_, b) =>
+  MEMBER_ENTRIES.slice(b * perBand, (b + 1) * perBand)
+);
+---
+
+<section id="nama" class="monolith-section" aria-labelledby="monolith-heading">
+  <div class="container">
+    <div class="monolith__header" data-reveal="up">
+      <div class="monolith__intro">
+        <p class="section-kicker tabular">03 / Prasasti Angkatan</p>
+        <h2 id="monolith-heading" class="monolith__title">
+          Dua ratus tiga nama,<br />satu kanvas utuh.
+        </h2>
+        <p class="monolith__hint">
+          Arahkan kursor atau sentuh nama mana saja untuk menyorot. Gunakan <strong>Zoom Out</strong>{' '}
+          untuk melihat seluruh nama sekaligus dalam satu pandang.
+        </p>
+      </div>
+
+      <div class="monolith__controls" role="region" aria-label="Kontrol tampilan 203 nama">
+        <div class="zoom-pills" role="group" aria-label="Skala tampilan nama">
+          <button
+            type="button"
+            class="zoom-pill"
+            data-zoom-btn="overview"
+            aria-pressed="false"
+          >
+            Zoom Out
+          </button>
+          <button
+            type="button"
+            class="zoom-pill is-active"
+            data-zoom-btn="editorial"
+            aria-pressed="true"
+          >
+            Editorial
+          </button>
+          <button
+            type="button"
+            class="zoom-pill"
+            data-zoom-btn="focus"
+            aria-pressed="false"
+          >
+            Zoom In
+          </button>
+        </div>
+
+        <label class="monolith__search">
+          <span class="sr-only">Cari nama anggota Manaahel</span>
+          <svg
+            class="monolith__search-icon"
+            width="15"
+            height="15"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            aria-hidden="true"
+          >
+            <circle cx="11" cy="11" r="7" />
+            <path d="M20 20L16.65 16.65" />
+          </svg>
+          <input
+            type="search"
+            placeholder="Cari nama..."
+            autocomplete="off"
+            spellcheck="false"
+            data-member-search
+          />
+          <span class="monolith__count tabular" data-member-count hidden></span>
+        </label>
+      </div>
+    </div>
+  </div>
+
+  {/* Interactive Typographic Monument Wall — Pure 203 unique names, ZERO numbers */}
+  <div class="monolith__viewport">
+    <div
+      class="monolith__canvas"
+      data-members-wall
+      data-zoom="editorial"
+    >
+      {
+        bands.map((band, bandIdx) => (
+          <div
+            class="monolith__band"
+            data-member-band
+            data-band-dir={bandIdx % 2 === 0 ? '1' : '-1'}
+          >
+            {band.map((member) => (
+              <button
+                type="button"
+                class="member-chip"
+                data-member-chip
+                data-name={member.name}
+                data-search={member.name.toLowerCase()}
+              >
+                <span class="member-chip__label">{member.name}</span>
+                <span class="member-chip__sep" aria-hidden="true">◆</span>
+              </button>
+            ))}
+          </div>
+        ))
+      }
+
+      <p class="monolith__empty" data-member-empty hidden>
+        Tidak ada nama yang cocok dengan pencarian tersebut.
+      </p>
+    </div>
+
+    {/* Floating Optical Loupe / Live Specimen Bar (zero index numbering) */}
+    <div class="monolith__loupe" data-member-loupe aria-live="polite">
+      <span class="monolith__loupe-mark" aria-hidden="true">◆</span>
+      <span class="monolith__loupe-code">MANAAHEL</span>
+      <span class="monolith__loupe-name" data-loupe-name>
+        Arahkan atau sentuh nama
+      </span>
+      <button
+        type="button"
+        class="monolith__loupe-clear"
+        data-loupe-clear
+        hidden
+      >
+        Lepas sorotan
+      </button>
+    </div>
+  </div>
+</section>

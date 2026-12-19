@@ -1,0 +1,241 @@
+/* ═══════════════════════════════════════════════════════════════════════════
+   ENGINE FOUNDATION & ACCESSIBLE MOTION GATES
+   Content remains 100% visible when JS is off or prefers-reduced-motion is on.
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  background-color: var(--ground);
+  color: var(--ink);
+  font-family: var(--f-sans);
+  font-size: 16px;
+  line-height: 1.5;
+  scroll-padding-top: var(--header-h);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+}
+
+body {
+  margin: 0;
+  min-height: 100svh;
+  background-color: var(--ground);
+  color: var(--ink);
+  overflow-x: clip;
+}
+
+figure {
+  margin: 0;
+}
+
+body.is-locked {
+  overflow: hidden;
+}
+
+img,
+picture,
+svg {
+  display: block;
+  max-width: 100%;
+}
+
+button,
+a {
+  font: inherit;
+  color: inherit;
+}
+
+::selection {
+  background-color: var(--accent);
+  color: var(--accent-ink);
+}
+
+/* Keyboard Skip Link */
+.skip-link {
+  position: fixed;
+  top: 0.75rem;
+  left: 0.75rem;
+  z-index: 10000;
+  padding: 0.6rem 1rem;
+  background: var(--ink);
+  color: var(--ground);
+  font-size: var(--t-s);
+  font-weight: 500;
+  text-decoration: none;
+  border-radius: var(--radius);
+  transform: translateY(-180%);
+  transition: transform 0.25s var(--ease-out);
+}
+.skip-link:focus-visible {
+  transform: translateY(0);
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* Preloader visibility: ONLY active when html.motion is set before first paint */
+#preloader {
+  display: none;
+}
+
+html.motion #preloader {
+  display: grid;
+}
+
+html.motion.is-loaded #preloader {
+  pointer-events: none;
+}
+
+/* Line mask clips for Split / Intro reveals */
+.line-mask {
+  display: block;
+  overflow: clip;
+  padding-bottom: 0.08em;
+  margin-bottom: -0.08em;
+}
+
+.line-mask__inner {
+  display: block;
+}
+
+/* Pre-reveal initial states gated STRICTLY on html.motion (never hides content for no-JS / reduced motion) */
+html.motion:not(.is-loaded) [data-intro-line] {
+  opacity: 0;
+}
+
+html.motion:not(.is-loaded) [data-intro-fade] {
+  opacity: 0;
+}
+
+html.motion:not(.is-loaded) [data-intro-plate] {
+  clip-path: inset(100% 0% 0% 0%);
+}
+
+/* Reduced motion: zero hidden states, zero preloader */
+@media (prefers-reduced-motion: reduce) {
+  #preloader {
+    display: none !important;
+  }
+
+  [data-intro-line],
+  [data-intro-fade],
+  [data-intro-plate] {
+    opacity: 1 !important;
+    clip-path: none !important;
+    transform: none !important;
+    translate: none !important;
+  }
+}
+
+/* Shared Micro-Interaction: Underline Draw (Nav Links) */
+.u-draw {
+  position: relative;
+  text-decoration: none;
+  background: linear-gradient(currentColor 0 0) left bottom / 0% 1px no-repeat;
+  padding-bottom: 0.18rem;
+  transition: background-size 0.42s var(--ease-out), opacity 0.3s ease;
+}
+
+@media (hover: hover) {
+  .u-draw:hover {
+    background-size: 100% 1px;
+  }
+}
+
+.u-draw:focus-visible,
+.u-draw[aria-current='page'] {
+  background-size: 100% 1px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .u-draw {
+    transition: none;
+  }
+}
+
+/* Shared Micro-Interaction: Directional Fill Button */
+.btn-editorial {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.65rem;
+  min-height: 44px;
+  padding: 0.72rem 1.35rem;
+  border: 1px solid var(--ink);
+  border-radius: var(--radius);
+  background: transparent;
+  color: var(--ink);
+  font-size: var(--t-s);
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  text-decoration: none;
+  cursor: pointer;
+  isolation: isolate;
+  overflow: clip;
+  transition: color 0.35s var(--ease-out), border-color 0.35s var(--ease-out);
+}
+
+.btn-editorial__fill {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--ink);
+  clip-path: inset(100% 0% 0% 0%);
+  transition: clip-path 0.48s var(--ease-out);
+}
+
+.btn-editorial__arrow {
+  display: inline-block;
+  transition: translate 0.38s var(--ease-out);
+}
+
+@media (hover: hover) {
+  .btn-editorial:hover {
+    color: var(--ground);
+  }
+  .btn-editorial:hover .btn-editorial__fill {
+    clip-path: inset(0% 0% 0% 0%);
+  }
+  .btn-editorial:hover .btn-editorial__arrow {
+    translate: 4px 0;
+  }
+}
+
+.btn-editorial:focus-visible,
+.btn-editorial:active {
+  color: var(--ground);
+}
+
+.btn-editorial:focus-visible .btn-editorial__fill,
+.btn-editorial:active .btn-editorial__fill {
+  clip-path: inset(0% 0% 0% 0%);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .btn-editorial,
+  .btn-editorial__fill,
+  .btn-editorial__arrow {
+    transition: none;
+  }
+}

@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 242 242" fill="none">
+  <style>
+    .k-stroke { stroke: #0C0E12; }
+    .k-fill { fill: #0C0E12; }
+    @media (prefers-color-scheme: dark) {
+      .k-stroke { stroke: #F6F6F3; }
+      .k-fill { fill: #F6F6F3; }
+    }
+  </style>
+  <g
+    transform="translate(44 0)"
+    class="k-stroke"
+    stroke-width="10.2"
+    stroke-linejoin="miter"
+    stroke-miterlimit="6"
+    stroke-linecap="square"
+  >
+    <path d="M 110 124 L 110 101 L 143 133 L 131 145 L 110 124"/>
+    <path d="M 131 145 L 142 156 L 129 169 L 111 151"/>
+    <path d="M 129 169 L 142 182 L 130 194 L 83 147 L 83 18"/>
+    <path d="M 52 195 L 81 166 L 119 204 L 92 231 L 63 202 L 81 184 L 99 202 L 70 231 L 41 202 L 29 214 L 13 198 L 66 145 L 66 44"/>
+    <path d="M 26 185 L 10 169 L 47.5 131.5 L 47.5 70"/>
+  </g>
+  <g transform="translate(44 0)" class="k-fill">
+    <polygon points="100,132 108,140 100,148 92,140"/>
+    <polygon points="66,28.5 75.5,38 66,47.5 56.5,38"/>
+    <polygon points="83,1.5 92.5,11 83,20.5 73.5,11"/>
+  </g>
+</svg>

@@ -1,0 +1,78 @@
+---
+import { site } from '../data/site';
+---
+
+<section id="identitas" class="identity" aria-labelledby="identity-heading">
+  <div class="container">
+    <div class="identity__grid">
+      <div class="identity__copy">
+        <p class="section-kicker tabular" data-reveal="up">02 / Identitas & Semboyan</p>
+
+        <h2 id="identity-heading" class="identity__title" data-reveal="up">
+          Menimba ilmu,<br />menghidupkan kebaikan.
+        </h2>
+
+        <blockquote class="identity__semboyan" data-reveal="up">
+          <p class="identity__ar" dir="rtl" lang="ar">
+            {site.mottoArIdentity}
+          </p>
+          <footer class="identity__trans">
+            {site.mottoIdIdentity}
+          </footer>
+        </blockquote>
+
+        <p class="identity__lead" data-reveal="up">
+          <strong>Manaahel Generation</strong> adalah Angkatan 37 tahun 2026 di{' '}
+          {site.institution}, {site.location}. Tumbuh dalam kebersamaan halaqah, panggung karya,
+          dan khidmat pesantren, lalu melangkah keluar membawa manfaat ke tengah umat.
+        </p>
+
+        <div class="identity__verse" data-reveal="up">
+          <p class="identity__verse-ar" dir="rtl" lang="ar">
+            {site.mottoArLegacy}
+          </p>
+          <p class="identity__verse-id">
+            “{site.mottoIdLegacy}”
+          </p>
+        </div>
+      </div>
+
+      <div class="identity__aside">
+        <figure class="identity__figure" data-parallax-card="-8">
+          <div class="identity__arch-frame">
+            <img
+              src="/media/hero/koreografi-navy-1800.webp"
+              srcset="/media/hero/koreografi-navy-900.webp 900w, /media/hero/koreografi-navy-1800.webp 1800w"
+              sizes="(max-width: 959px) 92vw, 38vw"
+              width="1800"
+              height="1350"
+              loading="lazy"
+              decoding="async"
+              alt="Formasi lengkap Angkatan 37 Manaahel Generation mengenakan jas navy bersama banner 37, 26, dan spanduk Manaahel Generation"
+              class="identity__img"
+              data-parallax-img
+            />
+          </div>
+          <figcaption class="identity__caption tabular">
+            <span>Koreografi Angkatan 37 · Manaahel Generation</span>
+            <span>2026</span>
+          </figcaption>
+        </figure>
+
+        <div class="identity__crest" data-reveal="up">
+          <img
+            src="/brand/alfurqon-logo.png"
+            width="44"
+            height="44"
+            alt="Logo Ma'had Pondok Pesantren Al-Furqon Al-Islami"
+            loading="lazy"
+          />
+          <div>
+            <p class="identity__crest-title">{site.institution}</p>
+            <p class="identity__crest-sub">Srowo, {site.location} · Angkatan {site.generation}</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>

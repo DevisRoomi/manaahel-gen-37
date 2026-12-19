@@ -1,0 +1,31 @@
+---
+import Base from '../layouts/Base.astro';
+import Footer from '../components/Footer.astro';
+
+interface Props {
+  title: string;
+  kicker: string;
+  heading: string;
+  summary: string;
+  phaseLabel: string;
+}
+
+const { title, kicker, heading, summary, phaseLabel } = Astro.props;
+---
+
+<Base title={`${title} · Manaahel Generation 3726`} headerMode="light">
+  <section class="stub-page">
+    <div class="container stub-page__inner">
+      <p class="section-kicker tabular">{kicker}</p>
+      <h1 class="stub-page__title">{heading}</h1>
+      <p class="stub-page__copy">{summary}</p>
+      <p class="stub-page__phase tabular">{phaseLabel}</p>
+
+      <div class="stub-page__actions">
+        <a href="/" class="stub-page__btn">← Kembali ke Beranda</a>
+        <a href="/academy" class="u-draw">Kunjungi Manaahel Academy →</a>
+      </div>
+    </div>
+  </section>
+  <Footer />
+</Base>

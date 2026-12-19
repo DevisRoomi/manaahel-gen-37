@@ -1,0 +1,187 @@
+---
+import Base from '../layouts/Base.astro';
+import Footer from '../components/Footer.astro';
+import { academy } from '../data/academy';
+---
+
+<Base
+  title="Manaahel Academy · Sayap Pendidikan & Dakwah"
+  description="Portal resmi Manaahel Academy — Bimbingan Baca Kitab Online gratis untuk santri internal, penguatan bahasa Arab, dan konten dakwah Manaahel Generation."
+  theme="obsidian"
+  headerMode="dark"
+>
+  <section class="acad-hero" data-dark-surface aria-labelledby="acad-title">
+    <div class="container">
+      <div class="acad-hero__grid">
+        <div class="acad-hero__copy">
+          <div class="academy__emblem-wrap">
+            <img
+              src="/brand/manaahel-academy-badge.png"
+              width="84"
+              height="84"
+              alt="Emblem resmi Manaahel Academy"
+              class="academy__emblem"
+            />
+          </div>
+
+          <p class="academy__kicker tabular">MANAAHEL GENERATION · SAYAP PENDIDIKAN</p>
+          <h1 id="acad-title" class="acad-hero__title">
+            MANAAHEL{' '}<br />
+            <span class="academy__title-sub">ACADEMY</span>
+          </h1>
+
+          <p class="acad-hero__lead">{academy.lead}</p>
+
+          <div class="acad-hero__actions">
+            <a
+              href={academy.url}
+              target="_blank"
+              rel="noopener noreferrer"
+              class="academy__cta"
+            >
+              <span>Ikuti {academy.handle}</span>
+              <span class="academy__cta-arrow" aria-hidden="true">↗</span>
+            </a>
+
+            <a href="#kurikulum" data-scroll-to="#kurikulum" class="acad-ghost-link u-draw">
+              Lihat program & pengampu ↓
+            </a>
+          </div>
+        </div>
+
+        <figure class="acad-hero__visual" data-parallax-card="-8">
+          <div class="academy__photo-frame">
+            <img
+              src={academy.gallery[0].src}
+              srcset={`${academy.gallery[0].srcMobile} 760w, ${academy.gallery[0].src} 1400w`}
+              sizes="(max-width: 959px) 92vw, 44vw"
+              width="1400"
+              height="1050"
+              fetchpriority="high"
+              decoding="async"
+              alt={academy.gallery[0].caption}
+              class="academy__photo"
+              data-parallax-img
+            />
+          </div>
+          <figcaption class="academy__caption tabular">
+            <span>{academy.gallery[0].caption}</span>
+            <span>{academy.gallery[0].date}</span>
+          </figcaption>
+        </figure>
+      </div>
+
+      <blockquote class="acad-ayah" data-reveal="up">
+        <p class="acad-ayah__ar" dir="rtl" lang="ar">{academy.mottoAr}</p>
+        <footer class="acad-ayah__ref tabular">{academy.mottoRef}</footer>
+      </blockquote>
+    </div>
+  </section>
+
+  {/* Scroll-Linked Vertical Gold Curriculum Spine (Groundbreak pattern) */}
+  <section id="kurikulum" class="acad-spine-section" data-dark-surface aria-labelledby="spine-heading">
+    <div class="container">
+      <div class="acad-section-head" data-reveal="up">
+        <p class="academy__kicker tabular">01 / Program & Pilar</p>
+        <h2 id="spine-heading" class="acad-section-title">
+          Ruang belajar bersama,<br />dari santri untuk santri.
+        </h2>
+      </div>
+
+      <div class="acad-spine" data-curriculum-spine>
+        <div class="acad-spine__rail" aria-hidden="true">
+          <div class="acad-spine__fill" data-spine-fill></div>
+        </div>
+
+        <ol class="acad-spine__list">
+          {
+            academy.curriculum.map((item) => (
+              <li class="acad-spine__item" data-spine-step data-reveal="up">
+                <span class="acad-spine__dot" aria-hidden="true"></span>
+                <div class="acad-spine__head">
+                  <span class="acad-spine__num tabular">{item.step}</span>
+                  <span class="acad-spine__meta">{item.meta}</span>
+                </div>
+                <h3 class="acad-spine__title">{item.title}</h3>
+                <p class="acad-spine__body">{item.body}</p>
+              </li>
+            ))
+          }
+        </ol>
+      </div>
+    </div>
+  </section>
+
+  {/* Authentic Halaqah Photo Diptych */}
+  <section class="acad-media" data-dark-surface aria-labelledby="acad-media-heading">
+    <div class="container">
+      <div class="acad-section-head" data-reveal="up">
+        <p class="academy__kicker tabular">02 / Suasana Halaqah</p>
+        <h2 id="acad-media-heading" class="acad-section-title">
+          Belajar tenang di atas meja kitab.
+        </h2>
+      </div>
+
+      <div class="acad-media__grid">
+        {
+          academy.gallery.slice(1).map((photo, idx) => (
+            <figure
+              class:list={['acad-media__card', { 'acad-media__card--offset': idx === 1 }]}
+              data-parallax-card={idx === 0 ? '-8' : '8'}
+            >
+              <div class="acad-media__frame">
+                <img
+                  src={photo.src}
+                  srcset={`${photo.srcMobile} 720w, ${photo.src} 1280w`}
+                  sizes="(max-width: 819px) 92vw, 45vw"
+                  width="1280"
+                  height="960"
+                  loading="lazy"
+                  decoding="async"
+                  alt={photo.caption}
+                  class="academy__photo"
+                  data-parallax-img
+                />
+              </div>
+              <figcaption class="academy__caption tabular">
+                <span>{photo.caption}</span>
+                <span>{photo.date}</span>
+              </figcaption>
+            </figure>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  {/* Dakwah Carousel Highlights from official Manaahel Academy content */}
+  <section class="acad-dakwah" data-dark-surface aria-labelledby="dakwah-heading">
+    <div class="container">
+      <div class="acad-section-head" data-reveal="up">
+        <p class="academy__kicker tabular">03 / Catatan Dakwah Bahasa Arab</p>
+        <h2 id="dakwah-heading" class="acad-section-title">
+          Ringkasan seri “Kenapa sih harus Bahasa Arab?”
+        </h2>
+      </div>
+
+      <div class="acad-slides">
+        {
+          academy.slides.map((slide) => (
+            <article class="acad-slide" data-reveal="up">
+              <span class="acad-slide__num tabular">{slide.num}</span>
+              <h3 class="acad-slide__title">{slide.heading}</h3>
+              <p class="acad-slide__copy">{slide.copy}</p>
+            </article>
+          ))
+        }
+      </div>
+
+      <div class="acad-return" data-reveal="up">
+        <a href="/" class="u-draw acad-return__link">← Kembali ke Beranda Manaahel</a>
+        <a href="/info" class="u-draw acad-return__link">Lihat Pengumuman & Info →</a>
+      </div>
+    </div>
+  </section>
+
+  <Footer />
+</Base>

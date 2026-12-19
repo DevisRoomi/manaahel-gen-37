@@ -1,0 +1,22 @@
+# Cloudflare Pages + D1 + R2 Configuration ($0/month Free Tier)
+# Docs: https://developers.cloudflare.com/pages/functions/wrangler-configuration/
+name = "manaahel-3726"
+compatibility_date = "2026-01-15"
+pages_build_output_dir = "dist"
+
+# Bind Cloudflare D1 Database (Create via: wrangler d1 create manaahel-db)
+[[d1_databases]]
+binding = "DB"
+database_name = "manaahel-db"
+database_id = "REPLACE_WITH_YOUR_D1_DATABASE_ID"
+
+# Bind Cloudflare R2 Bucket for free Karya & Galeri uploads (Create via: wrangler r2 bucket create manaahel-media)
+[[r2_buckets]]
+binding = "MEDIA_BUCKET"
+bucket_name = "manaahel-media"
+
+# Set secrets via Cloudflare Dashboard (Pages -> Settings -> Environment Variables) or CLI:
+#   wrangler pages secret put ADMIN_PASSWORD
+#   wrangler pages secret put SESSION_SECRET
+# Optional Cloudflare Access Zero Trust header bypass:
+#   ALLOW_CF_ACCESS = "1"

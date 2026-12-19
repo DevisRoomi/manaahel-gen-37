@@ -1,0 +1,236 @@
+---
+import Base from '../layouts/Base.astro';
+import Footer from '../components/Footer.astro';
+import { MARKET_PRODUCTS } from '../data/market';
+import { site } from '../data/site';
+---
+
+<Base
+  title="Manaahel Market · Official Drops & Merchandise 3726"
+  description="Katalog lookbook resmi Manaahel Generation 3726: Boxy-Fit Oversize Tee, Sport Tumbler MTS Thirty Seven, dan Paket Bundling Stiker + Ganci Kufi."
+  headerMode="light"
+>
+  <section class="market-page" data-market-root aria-labelledby="market-title">
+    <div class="container">
+      <div class="market-head" data-reveal="up">
+        <div>
+          <p class="section-kicker tabular">MANAAHEL MARKET · OFFICIAL DROPS</p>
+          <h1 id="market-title" class="market-head__title">
+            Koleksi resmi<br />Angkatan 37.
+          </h1>
+        </div>
+
+        <div class="market-head__right">
+          <p class="market-head__copy">
+            Merchandise edisi terbatas Manaahel Generation 3726 dan ruang etalase karya teman-teman.
+            Pilih item untuk melihat detail, varian, dan struk pemesanan langsung ke WhatsApp.
+          </p>
+
+          <div class="market-filters" role="group" aria-label="Filter kategori produk">
+            <button type="button" class="zoom-pill is-active" data-market-filter="all" aria-pressed="true">
+              Semua
+            </button>
+            <button type="button" class="zoom-pill" data-market-filter="apparel" aria-pressed="false">
+              Apparel
+            </button>
+            <button type="button" class="zoom-pill" data-market-filter="drinkware" aria-pressed="false">
+              Drinkware
+            </button>
+            <button type="button" class="zoom-pill" data-market-filter="bundling" aria-pressed="false">
+              Bundling
+            </button>
+          </div>
+        </div>
+      </div>
+
+      {/* Editorial Lookbook Showcase (Trylook + Kicklab Swatch Switcher) */}
+      <div class="lookbook-grid">
+        {
+          MARKET_PRODUCTS.map((item, idx) => {
+            const primary = item.colorways[0];
+            return (
+              <article
+                class:list={[
+                  'lookbook-card',
+                  {
+                    'lookbook-card--wide': idx === 0,
+                    'lookbook-card--portrait': item.category === 'drinkware',
+                  },
+                ]}
+                data-product-card
+                data-slug={item.slug}
+                data-category={item.category}
+                data-active-color="0"
+                data-reveal="up"
+              >
+                <div class="lookbook-card__media-wrap">
+                  <button
+                    type="button"
+                    class="lookbook-card__media"
+                    aria-label={`Buka detail ${item.title}`}
+                    data-open-product={item.slug}
+                  >
+                    <img
+                      src={primary.image}
+                      srcset={`${primary.imageMobile} 720w, ${primary.image} 1200w`}
+                      sizes={idx === 0 ? '(max-width: 959px) 92vw, 56vw' : '(max-width: 959px) 92vw, 44vw'}
+                      width="1200"
+                      height={item.category === 'drinkware' ? '1500' : '900'}
+                      loading={idx === 0 ? 'eager' : 'lazy'}
+                      decoding="async"
+                      alt={`${item.title} · ${primary.label}`}
+                      class="lookbook-card__img"
+                      data-card-img
+                    />
+                  </button>
+                  <span class="lookbook-card__badge tabular">{item.badge}</span>
+                </div>
+
+                <div class="lookbook-card__body">
+                  <div class="lookbook-card__top">
+                    <span class="lookbook-card__code tabular">
+                      {item.code} · {item.categoryLabel}
+                    </span>
+                    <span class="lookbook-card__price tabular">{item.priceLabel}</span>
+                  </div>
+
+                  <h2 class="lookbook-card__title">{item.title}</h2>
+                  <p class="lookbook-card__sub">{item.subtitle}</p>
+                  {idx === 0 && (
+                    <ul class="lookbook-card__highlights">
+                      {item.specs.map((spec) => (
+                        <li>{spec}</li>
+                      ))}
+                    </ul>
+                  )}
+
+                  <div class="lookbook-card__foot">
+                    {item.colorways.length > 1 ? (
+                      <div class="swatch-row" role="group" aria-label={`Pilihan warna ${item.title}`}>
+                        {item.colorways.map((cw, cIdx) => (
+                          <button
+                            type="button"
+                            class:list={['swatch-btn', { 'is-active': cIdx === 0 }]}
+                            data-card-swatch={cIdx}
+                            aria-pressed={cIdx === 0 ? 'true' : 'false'}
+                            title={cw.label}
+                          >
+                            <span class="swatch-btn__dot" style={`background:${cw.swatch}`}></span>
+                            <span class="swatch-btn__text">{cw.label}</span>
+                          </button>
+                        ))}
+                      </div>
+                    ) : (
+                      <span class="lookbook-card__single-meta">{primary.label}</span>
+                    )}
+
+                    <button
+                      type="button"
+                      class="lookbook-card__action u-draw"
+                      data-open-product={item.slug}
+                    >
+                      Detail & Pesan →
+                    </button>
+                  </div>
+                </div>
+              </article>
+            );
+          })
+        }
+      </div>
+
+      {/* Community Seller Callout */}
+      <aside class="market-callout" data-reveal="up">
+        <div>
+          <p class="section-kicker tabular">ETALASE ANGGOTA</p>
+          <h2 class="market-callout__title">Punya usaha atau produk karya anak Manaahel?</h2>
+          <p class="market-callout__copy">
+            Manaahel Market terbuka untuk memajang usaha, jasa desain, buku, atau merchandise karya
+            sesama Angkatan 37 secara gratis.
+          </p>
+        </div>
+        <a
+          href={site.socials.instagram}
+          target="_blank"
+          rel="noopener noreferrer"
+          class="stub-page__btn"
+        >
+          Hubungi @manaahelofficial ↗
+        </a>
+      </aside>
+    </div>
+  </section>
+
+  {/* Slide-Out Lookbook Order Drawer + Live Thermal Receipt Monospace (Trylook + Fitslip) */}
+  <div class="drawer-backdrop" data-drawer-backdrop aria-hidden="true"></div>
+  <aside
+    id="market-drawer"
+    class="market-drawer"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="drawer-product-title"
+    aria-hidden="true"
+    inert
+  >
+    <div class="market-drawer__head">
+      <span class="market-drawer__code tabular" data-drawer-code>MNHL-01</span>
+      <button type="button" class="market-drawer__close" data-drawer-close aria-label="Tutup detail produk">
+        Tutup ✕
+      </button>
+    </div>
+
+    <div class="market-drawer__content">
+      <div class="market-drawer__media">
+        <img src="/media/market/tee-white-1200.webp" alt="" width="800" height="800" data-drawer-img />
+      </div>
+
+      <p class="market-drawer__badge tabular" data-drawer-badge>Official Drop</p>
+      <h2 id="drawer-product-title" class="market-drawer__title" data-drawer-title>Produk</h2>
+      <p class="market-drawer__price tabular" data-drawer-price>Rp 0</p>
+      <p class="market-drawer__desc" data-drawer-desc></p>
+
+      <ul class="market-drawer__specs" data-drawer-specs></ul>
+
+      <div class="market-drawer__group" data-drawer-colors-wrap>
+        <p class="market-drawer__label">Warna / Edisi</p>
+        <div class="variant-pills" data-drawer-colors></div>
+      </div>
+
+      <div class="market-drawer__group">
+        <p class="market-drawer__label">Ukuran / Paket</p>
+        <div class="variant-pills" data-drawer-sizes></div>
+      </div>
+
+      <div class="market-drawer__group market-drawer__qty-row">
+        <span class="market-drawer__label">Jumlah</span>
+        <div class="qty-stepper">
+          <button type="button" data-qty-dec aria-label="Kurangi jumlah">−</button>
+          <span class="tabular" data-qty-val>1</span>
+          <button type="button" data-qty-inc aria-label="Tambah jumlah">+</button>
+        </div>
+      </div>
+
+      {/* Fitslip-inspired Monospace Thermal Receipt Slip */}
+      <div class="thermal-slip" aria-label="Ringkasan struk pesanan">
+        <pre class="thermal-slip__pre tabular" data-thermal-receipt></pre>
+      </div>
+
+      <div class="market-drawer__actions">
+        <a
+          href="#"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="market-drawer__wa"
+          data-order-wa
+        >
+          Pesan via WhatsApp ↗
+        </a>
+        <button type="button" class="market-drawer__copy" data-order-copy>
+          Salin struk
+        </button>
+      </div>
+    </div>
+  </aside>
+
+  <Footer />
+</Base>
