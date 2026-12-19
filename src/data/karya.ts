@@ -2,9 +2,13 @@ export type KaryaCategory =
   | 'desain'
   | 'foto'
   | 'kaligrafi'
+  | 'buku'
   | 'tulisan'
   | 'video'
-  | 'teknologi';
+  | 'audio'
+  | 'teknologi'
+  | 'template'
+  | 'lainnya';
 
 export interface KaryaItem {
   id: string;
@@ -22,15 +26,76 @@ export interface KaryaItem {
   externalLabel?: string;
 }
 
+export const KARYA_CATEGORY_LABELS: Record<KaryaCategory, string> = {
+  desain: 'Desain',
+  foto: 'Fotografi',
+  kaligrafi: 'Kaligrafi',
+  buku: 'Buku & PDF',
+  tulisan: 'Tulisan',
+  video: 'Video & YT',
+  audio: 'Audio & Kajian',
+  teknologi: 'Teknologi',
+  template: 'Template & Resource',
+  lainnya: 'Lainnya',
+};
+
 export const KARYA_CATEGORIES: readonly { id: 'all' | KaryaCategory; label: string }[] = [
   { id: 'all', label: 'Semua Karya' },
+  { id: 'buku', label: 'Buku & PDF' },
+  { id: 'video', label: 'Video & YT' },
   { id: 'desain', label: 'Desain' },
   { id: 'foto', label: 'Fotografi' },
   { id: 'kaligrafi', label: 'Kaligrafi' },
   { id: 'tulisan', label: 'Tulisan' },
-  { id: 'video', label: 'Video' },
+  { id: 'audio', label: 'Audio & Kajian' },
   { id: 'teknologi', label: 'Teknologi' },
+  { id: 'template', label: 'Template' },
+  { id: 'lainnya', label: 'Lainnya' },
 ];
+
+/**
+ * Strictly extracts an 11-character YouTube video ID from common youtube.com / youtu.be URLs.
+ */
+export function getYouTubeId(rawUrl?: string): string | null {
+  if (!rawUrl) return null;
+  try {
+    const u = new URL(rawUrl.trim());
+    const host = u.hostname.replace(/^www\./, '').toLowerCase();
+    let id = '';
+    if (host === 'youtu.be') {
+      id = u.pathname.replace(/^\/+/, '').split('/')[0] || '';
+    } else if (host === 'youtube.com' || host === 'm.youtube.com' || host === 'youtube-nocookie.com') {
+      if (u.pathname === '/watch') {
+        id = u.searchParams.get('v') || '';
+      } else {
+        const m = u.pathname.match(/^\/(?:embed|shorts|live)\/([A-Za-z0-9_-]{11})/);
+        id = m ? m[1] : '';
+      }
+    }
+    return /^[A-Za-z0-9_-]{11}$/.test(id) ? id : null;
+  } catch {
+    return null;
+  }
+}
+
+export function detectExternalLinkMeta(
+  rawUrl?: string,
+  category?: string
+): { label: string; kind: 'youtube' | 'pdf' | 'drive' | 'github' | 'social' | 'link' } {
+  if (!rawUrl) return { label: 'Buka Tautan Karya', kind: 'link' };
+  const lower = rawUrl.toLowerCase();
+  if (getYouTubeId(rawUrl)) return { label: 'Tonton Video di YouTube', kind: 'youtube' };
+  if (lower.includes('.pdf') || category === 'buku') {
+    if (lower.includes('drive.google.com')) return { label: 'Baca / Unduh PDF (Drive)', kind: 'drive' };
+    return { label: 'Baca / Unduh Dokumen PDF', kind: 'pdf' };
+  }
+  if (lower.includes('drive.google.com')) return { label: 'Buka File di Google Drive', kind: 'drive' };
+  if (lower.includes('github.com')) return { label: 'Lihat Kode di GitHub', kind: 'github' };
+  if (lower.includes('instagram.com') || lower.includes('tiktok.com')) {
+    return { label: 'Lihat Publikasi Asli', kind: 'social' };
+  }
+  return { label: 'Buka Tautan Karya', kind: 'link' };
+}
 
 export const KARYA_WORKS: readonly KaryaItem[] = [
   {

@@ -1,3 +1,4 @@
+import { detectExternalLinkMeta, getYouTubeId, type KaryaCategory, type KaryaItem } from '../data/karya';
 import {
   fetchPublicCmsSettings,
   fetchPublicList,
@@ -16,6 +17,13 @@ function esc(text: string): string {
 function safeUrl(url: string | undefined): string {
   if (!url) return '';
   return /^(https?:\/\/|\/|mailto:)/i.test(url.trim()) ? url.trim() : '';
+}
+
+function safeMediaUrl(url: string | undefined): string {
+  if (!url) return '';
+  const trimmed = url.trim();
+  if (/^data:image\/(?:webp|jpeg|png);base64,[A-Za-z0-9+/=]+$/.test(trimmed)) return trimmed;
+  return safeUrl(trimmed);
 }
 
 function applySiteOverrides(settings: CmsSettingsBundle): void {
@@ -259,26 +267,94 @@ async function hydrateKaryaPage(settings: CmsSettingsBundle): Promise<void> {
   grid.querySelectorAll('[data-cms-injected]').forEach((n) => n.remove());
   const frag = document.createDocumentFragment();
   approved.forEach((w) => {
-    const imgUrl = safeUrl(String(w.media_url || w.image || ''));
+    const extUrl = safeUrl(String(w.external_url || w.externalUrl || ''));
+    const ytId = getYouTubeId(extUrl);
+    const rawImg = safeMediaUrl(String(w.media_url || w.image || ''));
+    const imgUrl = rawImg || (ytId ? `https://i.ytimg.com/vi/${ytId}/hqdefault.jpg` : '');
+    const cat = String(w.category || 'lainnya') as KaryaCategory;
+    const catLabel = String(w.category_label || w.categoryLabel || 'Karya');
+    const title = String(w.title || '');
+    const creator = String(w.author_name || w.author || 'Anggota 3726');
+    const summary = String(w.summary || '');
+    const story = String(w.body || '');
+    const linkMeta = detectExternalLinkMeta(extUrl, cat);
+    const createdYear = String(w.created_at || '2026').slice(0, 4) || '2026';
+
+    const workItem: KaryaItem = {
+      id: String(w.id || `dyn-${Date.now()}`),
+      title,
+      creator,
+      category: cat,
+      categoryLabel: catLabel,
+      year: createdYear,
+      summary,
+      story,
+      image: imgUrl,
+      imageMobile: imgUrl,
+      aspect: 'landscape',
+      externalUrl: extUrl || undefined,
+      externalLabel: extUrl ? linkMeta.label : undefined,
+    };
+
     const article = document.createElement('article');
     article.className = 'karya-card';
     article.dataset.karyaCard = '';
-    article.dataset.category = String(w.category || 'tulisan');
+    article.dataset.category = cat;
     article.dataset.cmsInjected = 'karya';
-    const extUrl = safeUrl(String(w.external_url || w.externalUrl || ''));
+
+    const plateTag =
+      cat === 'buku'
+        ? 'PDF · E-BOOK'
+        : cat === 'video' || ytId
+          ? 'VIDEO · TUTORIAL'
+          : cat === 'audio'
+            ? 'AUDIO · KAJIAN'
+            : cat === 'template'
+              ? 'TEMPLATE · FILE'
+              : catLabel.toUpperCase();
+
+    const mediaHtml = imgUrl
+      ? `<button type="button" class="karya-card__media" data-open-dyn-work aria-label="Lihat detail karya ${esc(title)}">
+          <img src="${esc(imgUrl)}" alt="${esc(title)}" class="karya-card__img" loading="lazy" />
+          ${ytId ? '<span class="karya-card__play-badge tabular">▶ Video</span>' : ''}
+        </button>`
+      : `<button type="button" class="karya-card__media karya-card__plate" data-open-dyn-work aria-label="Lihat detail karya ${esc(title)}">
+          <span class="karya-card__plate-kicker tabular">${esc(plateTag)}</span>
+          <span class="karya-card__plate-title">${esc(title)}</span>
+          <span class="karya-card__plate-author">${esc(creator)}</span>
+        </button>`;
+
     article.innerHTML = `
-      ${imgUrl ? `<a href="${esc(imgUrl)}" target="_blank" rel="noopener noreferrer" class="karya-card__media" aria-label="Buka gambar penuh ${esc(String(w.title || ''))}"><img src="${esc(imgUrl)}" alt="${esc(String(w.title || ''))}" class="karya-card__img" loading="lazy" /></a>` : ''}
+      ${mediaHtml}
       <div class="karya-card__body">
         <div class="karya-card__meta">
-          <span class="karya-card__cat tabular">${esc(String(w.category_label || w.categoryLabel || 'Karya'))}</span>
-          <span class="karya-card__year tabular">2026</span>
+          <span class="karya-card__cat tabular">${esc(catLabel)}</span>
+          <span class="karya-card__year tabular">${esc(createdYear)}</span>
         </div>
-        <h2 class="karya-card__title">${esc(String(w.title || ''))}</h2>
-        <p class="karya-card__creator">Oleh ${esc(String(w.author_name || w.author || 'Anggota 3726'))}</p>
-        <p class="karya-card__summary">${esc(String(w.summary || ''))}</p>
-        ${extUrl ? `<div class="karya-card__foot"><a href="${esc(extUrl)}" target="_blank" rel="noopener noreferrer" class="u-draw">Buka Tautan Karya ↗</a></div>` : ''}
+        <h2 class="karya-card__title">${esc(title)}</h2>
+        <p class="karya-card__creator">Oleh ${esc(creator)}</p>
+        <p class="karya-card__summary">${esc(summary)}</p>
+        <div class="karya-card__foot karya-card__foot--split">
+          <button type="button" class="lookbook-card__action u-draw" data-open-dyn-work>
+            ${ytId ? 'Putar & detail →' : 'Buka detail →'}
+          </button>
+          ${
+            extUrl
+              ? `<a href="${esc(extUrl)}" target="_blank" rel="noopener noreferrer" class="karya-card__ext u-draw">${esc(linkMeta.label)} ↗</a>`
+              : ''
+          }
+        </div>
       </div>
     `;
+
+    article.querySelectorAll<HTMLElement>('[data-open-dyn-work]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        document.dispatchEvent(
+          new CustomEvent('mnhl:open-karya', { detail: { work: workItem, trigger: btn } })
+        );
+      });
+    });
+
     frag.appendChild(article);
   });
   grid.prepend(frag);

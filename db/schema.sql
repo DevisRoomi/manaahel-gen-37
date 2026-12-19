@@ -9,7 +9,7 @@ CREATE TABLE IF NOT EXISTS karya_submissions (
   code TEXT NOT NULL,
   title TEXT NOT NULL,
   author_name TEXT NOT NULL,
-  category TEXT NOT NULL CHECK (category IN ('tulisan', 'kaligrafi', 'desain', 'foto', 'video', 'teknologi')),
+  category TEXT NOT NULL CHECK (category IN ('desain', 'foto', 'kaligrafi', 'buku', 'tulisan', 'video', 'audio', 'teknologi', 'template', 'lainnya')),
   category_label TEXT NOT NULL,
   summary TEXT NOT NULL,
   body TEXT,

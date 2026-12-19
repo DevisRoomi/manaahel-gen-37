@@ -7,7 +7,7 @@ import { MEMBERS } from '../data/members';
 
 <Base
   title="Ruang Karya · Pameran & Unggah Karya Anggota Manaahel 3726"
-  description="Pameran terbuka tempat seluruh 203 anggota Manaahel Generation 3726 menampilkan karya desain, fotografi, kaligrafi, tulisan, video, dan teknologi secara gratis."
+  description="Pameran & perpustakaan terbuka tempat seluruh 203 anggota Manaahel Generation 3726 membagikan buku/PDF, video tutorial YouTube, desain, fotografi, kaligrafi, tulisan, audio kajian, template, dan teknologi secara gratis."
   headerMode="light"
 >
   <section class="karya-page" data-karya-root aria-labelledby="karya-title">
@@ -22,9 +22,10 @@ import { MEMBERS } from '../data/members';
 
         <div class="karya-head__right">
           <p class="karya-head__copy">
-            Ruang pameran gratis dan terbuka bagi siapa pun untuk memajang karya desain,
-            fotografi, kaligrafi, tulisan, video, maupun teknologi. Karya yang diunggah langsung
-            tayang; tim admin berhak menghapus jika melanggar adab dan ketentuan.
+            Ruang pameran &amp; perpustakaan gratis untuk semua anggota: unggah <strong>buku/PDF</strong>,
+            <strong>video tutorial &amp; YouTube</strong>, desain, fotografi, kaligrafi, tulisan,
+            audio kajian, template, hingga proyek koding. Langsung tayang tanpa login; admin berhak
+            menghapus kiriman yang melanggar adab dan ketentuan.
           </p>
 
           <div class="karya-head__actions">
@@ -140,10 +141,11 @@ import { MEMBERS } from '../data/members';
       <aside class="market-callout" data-reveal="up">
         <div>
           <p class="section-kicker tabular">TERBUKA UNTUK 203 ANGGOTA</p>
-          <h2 class="market-callout__title">Punya poster, foto, tulisan, atau proyek koding?</h2>
+          <h2 class="market-callout__title">Punya buku PDF, video tutorial, tulisan, atau desain?</h2>
           <p class="market-callout__copy">
-            Unggah gratis tanpa perlu akun. Gambar otomatis dikompresi ringan ke format WebP langsung
-            di browser sebelum dikirim ke antrean kurasi.
+            Bagikan gratis tanpa perlu akun. Untuk file besar (buku PDF atau video), cukup unggah ke
+            Google Drive atau YouTube lalu tempel tautannya — gambar sampul otomatis dikompresi ringan
+            ke WebP langsung di browser.
           </p>
         </div>
         <button type="button" class="stub-page__btn" data-open-submit>
@@ -162,6 +164,7 @@ import { MEMBERS } from '../data/members';
     aria-modal="true"
     aria-labelledby="karya-detail-title"
     aria-hidden="true"
+    data-lenis-prevent
     inert
   >
     <div class="market-drawer__head">
@@ -171,15 +174,16 @@ import { MEMBERS } from '../data/members';
       </button>
     </div>
 
-    <div class="market-drawer__content" data-work-scroll>
+    <div class="market-drawer__content" data-work-scroll data-lenis-prevent>
       <div class="market-drawer__media" data-work-media>
         <img src="/media/market/tee-black-1200.webp" alt="" width="800" height="600" data-work-img />
       </div>
+      <div class="karya-video-embed" data-work-video-wrap hidden></div>
       <p class="market-drawer__badge tabular" data-work-year>2026</p>
       <h2 id="karya-detail-title" class="market-drawer__title" data-work-title>Judul Karya</h2>
       <p class="karya-drawer__creator" data-work-creator>Oleh Anggota Manaahel</p>
       <p class="market-drawer__desc" data-work-summary></p>
-      <p class="karya-drawer__story" data-work-story></p>
+      <p class="karya-drawer__story" data-work-story hidden></p>
       <div class="karya-drawer__ext-wrap" data-work-ext-wrap hidden>
         <a
           href="#"
@@ -202,6 +206,7 @@ import { MEMBERS } from '../data/members';
     aria-modal="true"
     aria-labelledby="karya-submit-title"
     aria-hidden="true"
+    data-lenis-prevent
     inert
   >
     <div class="market-drawer__head">
@@ -211,12 +216,19 @@ import { MEMBERS } from '../data/members';
       </button>
     </div>
 
-    <div class="market-drawer__content" data-submit-scroll>
-      <h2 id="karya-submit-title" class="market-drawer__title">Unggah Karya Anggota</h2>
+    <div class="market-drawer__content" data-submit-scroll data-lenis-prevent>
+      <h2 id="karya-submit-title" class="market-drawer__title">Bagikan Karyamu</h2>
       <p class="market-drawer__desc">
-        Isi detail karyamu di bawah. Gambar sampul otomatis dikompresi ke WebP ringan langsung di
-        perangkatmu agar tetap hemat kuota dan cepat dimuat.
+        Bisa untuk <strong>buku / e-book PDF</strong>, <strong>video tutorial &amp; YouTube</strong>,
+        desain, foto, kaligrafi, tulisan, audio kajian, template, atau proyek koding. Langsung tayang
+        dan bebas biaya.
       </p>
+
+      <div class="karya-submit-note">
+        <strong>Tips file besar (PDF / video):</strong> Unggah dulu ke <em>Google Drive</em> (set akses
+        “Siapa saja yang memiliki link”) atau <em>YouTube</em>, lalu tempel tautannya di bawah. Link
+        YouTube otomatis tampil sebagai pemutar video di halaman detail.
+      </div>
 
       <form class="karya-form" data-karya-form novalidate>
         {/* Silent anti-spam honeypot field for automated bots */}
@@ -225,7 +237,7 @@ import { MEMBERS } from '../data/members';
           <input id="karya-website-hp" name="website" type="text" tabindex="-1" autocomplete="off" />
         </div>
         <div class="karya-field">
-          <label for="karya-creator">Nama Lengkap Anggota</label>
+          <label for="karya-creator">Nama Lengkap / Tim</label>
           <input
             id="karya-creator"
             name="creator"
@@ -246,44 +258,63 @@ import { MEMBERS } from '../data/members';
             id="karya-title-input"
             name="title"
             type="text"
-            placeholder="Contoh: Poster Dakwah Ramadhan / Esai Sidayu"
+            placeholder="Contoh: Buku Saku Nahwu PDF / Tutorial Desain Canva"
             required
-            maxlength="90"
+            maxlength="120"
           />
         </div>
 
         <div class="karya-field">
           <label for="karya-category-input">Kategori</label>
           <select id="karya-category-input" name="category" required>
-            <option value="desain">Desain Grafis & Brand</option>
-            <option value="foto">Fotografi & Dokumentasi</option>
-            <option value="kaligrafi">Kaligrafi & Tipografi Arab</option>
-            <option value="tulisan">Tulisan, Esai & Dakwah</option>
-            <option value="video">Video & Sinematografi</option>
-            <option value="teknologi">Teknologi, Web & Kode</option>
+            <option value="buku">Buku, E-Book &amp; PDF</option>
+            <option value="video">Video Tutorial &amp; YouTube</option>
+            <option value="desain">Desain Grafis &amp; Brand</option>
+            <option value="foto">Fotografi &amp; Dokumentasi</option>
+            <option value="kaligrafi">Kaligrafi &amp; Tipografi Arab</option>
+            <option value="tulisan">Tulisan, Esai &amp; Artikel</option>
+            <option value="audio">Kajian, Audio &amp; Podcast</option>
+            <option value="teknologi">Teknologi, Web &amp; Kode</option>
+            <option value="template">Template, Slide &amp; Resource</option>
+            <option value="lainnya">Karya Bebas / Lainnya</option>
           </select>
         </div>
 
         <div class="karya-field">
-          <label for="karya-summary-input">Cerita / Deskripsi Singkat</label>
+          <label for="karya-summary-input">Ringkasan Singkat</label>
           <textarea
             id="karya-summary-input"
             name="summary"
             rows="3"
-            placeholder="Ceritakan singkat latar belakang atau pesan di balik karyamu..."
+            placeholder="Ceritakan singkat isi buku, tutorial, atau pesan di balik karyamu..."
             required
-            maxlength="360"
+            maxlength="600"
           ></textarea>
         </div>
 
         <div class="karya-field">
-          <label for="karya-link-input">Tautan Karya (Opsional)</label>
+          <label for="karya-link-input">Tautan Karya — PDF / Drive / YouTube / Web / IG (Disarankan)</label>
           <input
             id="karya-link-input"
             name="externalUrl"
             type="url"
-            placeholder="https://instagram.com/... atau https://github.com/..."
+            placeholder="https://drive.google.com/... atau https://youtu.be/..."
+            maxlength="500"
           />
+          <p class="karya-field__hint">
+            Mendukung Google Drive (PDF/ebook/video), YouTube, GitHub, Canva, Notion, Spotify, Instagram, atau web pribadi.
+          </p>
+        </div>
+
+        <div class="karya-field">
+          <label for="karya-body-input">Catatan / Daftar Isi Tambahan (Opsional)</label>
+          <textarea
+            id="karya-body-input"
+            name="body"
+            rows="3"
+            placeholder="Contoh: bab bahasan, durasi, alat yang dipakai, atau kredit kontributor..."
+            maxlength="4000"
+          ></textarea>
         </div>
 
         <div class="karya-field">
@@ -296,7 +327,7 @@ import { MEMBERS } from '../data/members';
             class="karya-file-input"
           />
           <p class="karya-field__hint" data-file-meta>
-            Format JPG/PNG/WebP. Otomatis diperkecil ke lebar maks 1200px sebelum dikirim.
+            Format JPG/PNG/WebP. Otomatis diperkecil ringan (~30–90 KB) agar hemat kuota &amp; cepat dimuat. Untuk link YouTube, thumbnail otomatis diambil jika kosong.
           </p>
           <div class="karya-upload-preview" data-upload-preview hidden>
             <img src="" alt="Pratinjau gambar yang akan diunggah" data-upload-preview-img />
@@ -306,7 +337,7 @@ import { MEMBERS } from '../data/members';
         <p class="karya-form__status" data-form-status role="status" aria-live="polite"></p>
 
         <button type="submit" class="market-drawer__wa karya-form__submit">
-          Kirim ke Antrean Moderasi →
+          Terbitkan Karya Gratis →
         </button>
       </form>
     </div>

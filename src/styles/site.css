@@ -2458,7 +2458,10 @@ body[data-page-theme='obsidian'] {
   right: 0;
   bottom: 0;
   z-index: 410;
-  width: min(100vw, 480px);
+  width: min(100vw, 500px);
+  height: 100vh;
+  height: 100dvh;
+  max-height: 100dvh;
   background-color: var(--ground);
   color: var(--ink);
   display: flex;
@@ -2518,10 +2521,13 @@ body[data-page-theme='obsidian'] {
 }
 
 .market-drawer__content {
-  flex: 1;
+  flex: 1 1 auto;
+  min-height: 0;
   overflow-y: auto;
   overscroll-behavior: contain;
-  padding: 1.25rem clamp(1.25rem, 3vw, 1.85rem) 2.25rem;
+  -webkit-overflow-scrolling: touch;
+  touch-action: pan-y;
+  padding: 1.35rem clamp(1.25rem, 3vw, 1.85rem) 2.75rem;
 }
 
 .market-drawer__media {
@@ -4213,6 +4219,116 @@ body[data-page-theme='obsidian'] {
   font-size: var(--t-xs);
   font-weight: 500;
   color: var(--accent);
+}
+
+.karya-form__status.is-error {
+  color: #b42318;
+}
+
+.karya-submit-note {
+  margin: 0.9rem 0 0;
+  padding: 0.85rem 1rem;
+  border-radius: 12px;
+  border: 1px solid rgba(19, 41, 87, 0.16);
+  background-color: rgba(19, 41, 87, 0.05);
+  font-size: var(--t-xs);
+  line-height: 1.55;
+  color: var(--ink);
+}
+
+.karya-video-embed {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  border-radius: 14px;
+  overflow: hidden;
+  background-color: #0b0e11;
+  margin-bottom: 1.2rem;
+}
+
+.karya-video-embed[hidden] {
+  display: none;
+}
+
+.karya-video-embed iframe {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
+
+.karya-card__play-badge {
+  position: absolute;
+  left: 0.85rem;
+  bottom: 0.85rem;
+  padding: 0.32rem 0.72rem;
+  border-radius: 999px;
+  background-color: rgba(11, 14, 17, 0.86);
+  color: #f6f6f3;
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.karya-card__media {
+  position: relative;
+}
+
+.karya-card__plate {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  align-items: flex-start;
+  text-align: left;
+  aspect-ratio: 4 / 3;
+  padding: clamp(1.35rem, 2.5vw, 1.85rem);
+  background: linear-gradient(145deg, #132957 0%, #0b0e11 100%);
+  color: #f6f6f3;
+  cursor: pointer;
+}
+
+.karya-card__plate-kicker {
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  color: #c69e4e;
+}
+
+.karya-card__plate-title {
+  font-size: clamp(1.25rem, 1.05rem + 0.7vw, 1.7rem);
+  font-weight: 600;
+  line-height: 1.15;
+  letter-spacing: -0.025em;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.karya-card__plate-author {
+  font-size: var(--t-xs);
+  opacity: 0.78;
+}
+
+.karya-card__foot--split {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.65rem 1rem;
+}
+
+.karya-card__ext {
+  font-size: var(--t-xs);
+  font-weight: 600;
+  color: var(--accent);
+  text-decoration: none;
+}
+
+.karya-drawer__story[hidden] {
+  display: none;
 }
 
 .karya-form__submit {
