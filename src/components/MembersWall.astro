@@ -124,6 +124,14 @@ const bands = Array.from({ length: BAND_COUNT }, (_, b) =>
       </span>
       <button
         type="button"
+        class="monolith__loupe-profile"
+        data-loupe-profile
+        hidden
+      >
+        Lihat Profil
+      </button>
+      <button
+        type="button"
         class="monolith__loupe-clear"
         data-loupe-clear
         hidden
@@ -133,3 +141,86 @@ const bands = Array.from({ length: BAND_COUNT }, (_, b) =>
     </div>
   </div>
 </section>
+
+{/* Opt-in Public Member Profile Drawer (populated ONLY by admin-approved GET /api/profiles) */}
+<div class="drawer-backdrop" data-profile-backdrop aria-hidden="true"></div>
+<aside
+  id="member-profile-drawer"
+  class="market-drawer member-profile-drawer"
+  role="dialog"
+  aria-modal="true"
+  aria-labelledby="member-profile-title"
+  aria-hidden="true"
+  data-lenis-prevent
+  inert
+>
+  <div class="market-drawer__head">
+    <span class="market-drawer__code tabular" data-profile-cat>ANGGOTA 3726</span>
+    <button
+      type="button"
+      class="market-drawer__close"
+      data-close-profile
+      aria-label="Tutup profil anggota"
+    >
+      Tutup ✕
+    </button>
+  </div>
+
+  <div class="market-drawer__content" data-profile-scroll data-lenis-prevent>
+    <div class="member-profile__photo-wrap" data-profile-photo-wrap hidden>
+      <img src="" alt="" data-profile-photo class="member-profile__photo" />
+    </div>
+
+    <h2 id="member-profile-title" class="market-drawer__title" data-profile-name>Nama Anggota</h2>
+
+    <dl class="member-profile__facts" data-profile-facts>
+      <div data-fact-asal hidden>
+        <dt class="tabular">Asal</dt>
+        <dd data-profile-asal></dd>
+      </div>
+      <div data-fact-domisili hidden>
+        <dt class="tabular">Tinggal Sekarang</dt>
+        <dd data-profile-domisili></dd>
+      </div>
+      <div data-fact-kesibukan hidden>
+        <dt class="tabular">Kesibukan Saat Ini</dt>
+        <dd data-profile-kesibukan></dd>
+      </div>
+    </dl>
+
+    <blockquote class="member-profile__motto" data-profile-motto hidden></blockquote>
+
+    <div class="member-profile__pesan-wrap" data-profile-pesan-wrap hidden>
+      <p class="member-profile__sublabel tabular">PESAN &amp; KESAN</p>
+      <p class="member-profile__pesan" data-profile-pesan></p>
+    </div>
+
+    <div class="member-profile__links" data-profile-links hidden>
+      <a
+        href="#"
+        target="_blank"
+        rel="noopener noreferrer"
+        class="market-drawer__wa"
+        data-profile-wa
+        hidden
+      >
+        Hubungi via WhatsApp ↗
+      </a>
+      <a
+        href="#"
+        target="_blank"
+        rel="noopener noreferrer"
+        class="karya-edit-btn member-profile__ig"
+        data-profile-sosmed
+        hidden
+      >
+        Lihat Sosmed ↗
+      </a>
+    </div>
+
+    <p class="member-profile__foot">
+      Profil hanya ditampilkan atas izin anggota &amp; persetujuan admin.{' '}
+      <a href="/pendataan/" class="u-draw">Perbarui datamu →</a>
+    </p>
+  </div>
+</aside>

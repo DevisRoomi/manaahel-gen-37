@@ -98,6 +98,15 @@ CREATE TABLE IF NOT EXISTS member_directory_updates (
   kontak_wa TEXT,
   sosmed TEXT,
   catatan TEXT,
+  motto TEXT,
+  pesan_kesan TEXT,
+  foto_key TEXT,
+  foto_url TEXT,
+  show_public INTEGER NOT NULL DEFAULT 0,
+  show_photo INTEGER NOT NULL DEFAULT 0,
+  show_wa INTEGER NOT NULL DEFAULT 0,
+  show_sosmed INTEGER NOT NULL DEFAULT 0,
+  profile_status TEXT NOT NULL DEFAULT 'pending' CHECK (profile_status IN ('pending', 'approved', 'hidden')),
   created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%SZ', 'now'))
 );
 

@@ -351,7 +351,12 @@ async function hydrateKaryaPage(settings: CmsSettingsBundle): Promise<void> {
 
     const mediaHtml = imgUrl
       ? `<button type="button" class="karya-card__media" data-open-dyn-work aria-label="Lihat detail karya ${esc(title)}">
-          <img src="${esc(imgUrl)}" alt="${esc(title)}" class="karya-card__img" loading="lazy" />
+          <img src="${esc(imgUrl)}" alt="" aria-hidden="true" class="karya-card__ambient" loading="lazy" />
+          ${
+            isBook
+              ? `<span class="karya-book-object"><img src="${esc(imgUrl)}" alt="${esc(title)}" class="karya-card__img" loading="lazy" /></span>`
+              : `<img src="${esc(imgUrl)}" alt="${esc(title)}" class="karya-card__img" loading="lazy" />`
+          }
           ${ytId ? '<span class="karya-card__play-badge tabular">▶ Video</span>' : ''}
         </button>`
       : `<button type="button" class="karya-card__media karya-card__plate" data-open-dyn-work aria-label="Lihat detail karya ${esc(title)}">

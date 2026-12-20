@@ -102,11 +102,49 @@ export function initHeroMotion(): void {
   const header = document.querySelector<HTMLElement>('[data-site-header]');
   const heroEl = document.getElementById('hero');
   const darkSurfaces = Array.from(document.querySelectorAll<HTMLElement>('[data-dark-surface]'));
+  const heroVideo = document.querySelector<HTMLVideoElement>('[data-hero-video]');
+
+  // Shared abort controller for header polarity + resilient mobile video autoplay retries
+  polarityAbort = new AbortController();
+  const { signal } = polarityAbort;
+
+  // Resilient autoplay for mobile browsers & in-app WebViews (WhatsApp/IG)
+  if (heroVideo) {
+    const conn = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection;
+    const isSaveData = Boolean(conn?.saveData);
+    heroVideo.muted = true;
+    heroVideo.defaultMuted = true;
+    heroVideo.playsInline = true;
+    heroVideo.setAttribute('playsinline', '');
+    heroVideo.setAttribute('webkit-playsinline', '');
+
+    const attemptPlay = () => {
+      if (isSaveData || prefersReducedMotion() || !heroVideo.paused) return;
+      const p = heroVideo.play();
+      if (p && typeof p.catch === 'function') {
+        p.catch(() => {
+          // OS Low Power Mode or strict WebView may block autoplay; poster stays visible cleanly
+        });
+      }
+    };
+
+    if (!isSaveData && !prefersReducedMotion()) {
+      attemptPlay();
+      heroVideo.addEventListener('canplay', attemptPlay, { once: true, signal });
+      window.addEventListener('pointerdown', attemptPlay, { once: true, passive: true, signal });
+      window.addEventListener('touchstart', attemptPlay, { once: true, passive: true, signal });
+      document.addEventListener(
+        'visibilitychange',
+        () => {
+          if (!document.hidden) attemptPlay();
+        },
+        { signal }
+      );
+    }
+  }
 
   // Adaptive Header Polarity: transparent glass over Hero video, frosted obsidian over dark sections, light over paper
   if (header) {
-    polarityAbort = new AbortController();
-    const { signal } = polarityAbort;
     const syncHeaderPolarity = () => {
       const probeY = 36;
       const heroRect = heroEl?.getBoundingClientRect();

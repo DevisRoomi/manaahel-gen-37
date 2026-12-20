@@ -6,7 +6,7 @@ import { MEMBERS } from '../data/members';
 
 <Base
   title="Pendataan Ulang Anggota · Manaahel Generation 3726"
-  description="Formulir resmi pendataan ulang 203 anggota Angkatan 37 Manaahel Generation: nama, asal daerah, domisili, dan kesibukan saat ini."
+  description="Formulir resmi pendataan ulang 203 anggota Angkatan 37 Manaahel Generation: nama, asal daerah, domisili, kesibukan, motto, pesan & kesan, dan profil opsional."
   headerMode="light"
 >
   <section class="pendataan-page" data-pendataan-root aria-labelledby="pendataan-title">
@@ -38,17 +38,45 @@ import { MEMBERS } from '../data/members';
           </div>
 
           <aside class="pendataan-privacy">
-            <p class="pendataan-privacy__title tabular">PRIVASI TERJAGA</p>
+            <p class="pendataan-privacy__title tabular">PRIVASI &amp; KONTROL PENUH</p>
             <p class="pendataan-privacy__copy">
-              Nomor WhatsApp, sosmed, dan rincian pendataanmu <strong>tidak ditampilkan ke publik</strong>.
-              Data hanya dapat diakses dan diekspor oleh pengurus inti di Studio Admin untuk
-              keperluan pendataan angkatan.
+              <strong>No. WhatsApp dan foto tidak pernah tampil otomatis.</strong> Kamu sendiri yang
+              memilih apakah profilmu mau dimunculkan di dinding <strong>203 Nama</strong> Beranda
+              (dan semua tampilan publik tetap ditinjau admin terlebih dahulu). Catatan pribadi hanya
+              bisa dilihat pengurus inti.
             </p>
           </aside>
         </div>
 
         <div class="pendataan-card" data-reveal="up">
+          {/* Switch between Full Registration vs Supplement for the 39+ members who already submitted */}
+          <div class="pendataan-mode-tabs" role="tablist" aria-label="Pilih mode pendataan">
+            <button
+              type="button"
+              role="tab"
+              class="pendataan-mode-tab is-active"
+              aria-selected="true"
+              data-pendataan-mode="full"
+            >
+              Pendataan Baru
+            </button>
+            <button
+              type="button"
+              role="tab"
+              class="pendataan-mode-tab"
+              aria-selected="false"
+              data-pendataan-mode="supplement"
+            >
+              Lengkapi Profil / Foto
+            </button>
+          </div>
+
+          <p class="pendataan-mode-hint" data-pendataan-mode-hint>
+            Isi seluruh informasi dasar di bawah. Data lamamu tidak akan tertimpa atau terhapus.
+          </p>
+
           <form class="karya-form pendataan-form" data-pendataan-form novalidate>
+            <input type="hidden" name="mode" value="full" data-pendataan-mode-input />
             {/* Silent anti-spam honeypot */}
             <div class="sr-only" aria-hidden="true">
               <label for="pendataan-website-hp">Jangan isi kolom ini</label>
@@ -76,9 +104,9 @@ import { MEMBERS } from '../data/members';
               </p>
             </div>
 
-            <div class="pendataan-row-2">
+            <div class="pendataan-row-2" data-full-only>
               <div class="karya-field">
-                <label for="pendataan-asal">2. Asal Daerah *</label>
+                <label for="pendataan-asal">2. Asal Daerah <span data-req-star>*</span></label>
                 <input
                   id="pendataan-asal"
                   name="asalDaerah"
@@ -90,7 +118,7 @@ import { MEMBERS } from '../data/members';
               </div>
 
               <div class="karya-field">
-                <label for="pendataan-domisili">Domisili Sekarang (Opsional)</label>
+                <label for="pendataan-domisili">Tinggal Sekarang (Opsional)</label>
                 <input
                   id="pendataan-domisili"
                   name="domisiliSekarang"
@@ -101,36 +129,57 @@ import { MEMBERS } from '../data/members';
               </div>
             </div>
 
-            <div class="karya-field">
-              <label for="pendataan-kategori">3. Kesibukan Saat Ini *</label>
-              <select id="pendataan-kategori" name="kesibukanKategori" required>
-                <option value="kuliah">Kuliah / Studi Lanjut</option>
-                <option value="pondok">Khidmah / Mengajar / Pondok</option>
-                <option value="kerja">Bekerja</option>
-                <option value="usaha">Wirausaha / Freelance</option>
-                <option value="gap_year">Persiapan / Gap Year</option>
-                <option value="lainnya">Lainnya</option>
-              </select>
+            <div class="pendataan-row-2" data-full-only>
+              <div class="karya-field">
+                <label for="pendataan-kategori">3. Kesibukan Saat Ini <span data-req-star>*</span></label>
+                <select id="pendataan-kategori" name="kesibukanKategori">
+                  <option value="kuliah">Kuliah / Studi Lanjut</option>
+                  <option value="pondok">Khidmah / Mengajar / Pondok</option>
+                  <option value="kerja">Bekerja</option>
+                  <option value="usaha">Wirausaha / Freelance</option>
+                  <option value="gap_year">Persiapan / Gap Year</option>
+                  <option value="lainnya">Lainnya</option>
+                </select>
+              </div>
+
+              <div class="karya-field">
+                <label for="pendataan-detail">Detail Kesibukan <span data-req-star>*</span></label>
+                <input
+                  id="pendataan-detail"
+                  name="kesibukanDetail"
+                  type="text"
+                  placeholder="LIPIA Jakarta · I'dad / UI · Sipil"
+                  required
+                  maxlength="240"
+                />
+              </div>
             </div>
 
             <div class="karya-field">
-              <label for="pendataan-detail">Detail Kesibukan Saat Ini *</label>
+              <label for="pendataan-motto">Motto / Prinsip Hidup (Opsional)</label>
               <input
-                id="pendataan-detail"
-                name="kesibukanDetail"
+                id="pendataan-motto"
+                name="motto"
                 type="text"
-                placeholder="Contoh: LIPIA Jakarta · I'dad Lughoh / UI · Teknik Sipil / Staf IT"
-                required
-                maxlength="240"
+                placeholder="Contoh: Khoirun-nas anfa'uhum lin-nas / Pelan asal jalan"
+                maxlength="180"
               />
-              <p class="karya-field__hint">
-                Sebutkan kampus &amp; jurusan, pondok/tempat khidmah, tempat kerja, atau bidang usahamu.
-              </p>
+            </div>
+
+            <div class="karya-field">
+              <label for="pendataan-pesan">Pesan &amp; Kesan untuk Manaahel (Opsional)</label>
+              <textarea
+                id="pendataan-pesan"
+                name="pesanKesan"
+                rows="3"
+                placeholder="Kenangan, doa, atau pesan singkat buat kawan-kawan Angkatan 37..."
+                maxlength="400"
+              ></textarea>
             </div>
 
             <div class="pendataan-row-2">
               <div class="karya-field">
-                <label for="pendataan-wa">4. No. WhatsApp (Opsional)</label>
+                <label for="pendataan-wa">No. WhatsApp (Opsional)</label>
                 <input
                   id="pendataan-wa"
                   name="kontakWa"
@@ -153,13 +202,70 @@ import { MEMBERS } from '../data/members';
               </div>
             </div>
 
+            {/* Privacy & Public Profile Card Consent */}
+            <fieldset class="pendataan-consent">
+              <legend class="pendataan-consent__legend tabular">TAMPILAN PROFIL DI 203 NAMA (OPSIONAL)</legend>
+
+              <label class="pendataan-check">
+                <input type="checkbox" name="showPublic" data-opt-public />
+                <span>
+                  <strong>Tampilkan profil saya</strong> saat namaku diklik di dinding 203 Nama
+                  Beranda <small>(nama, asal, domisili, kesibukan, motto, pesan &amp; kesan — tayang setelah ACC admin)</small>
+                </span>
+              </label>
+
+              <div class="pendataan-consent__sub" data-opt-sub hidden>
+                <label class="pendataan-check">
+                  <input type="checkbox" name="showWa" data-opt-wa />
+                  <span>
+                    Tampilkan No. WhatsApp di profil publik
+                    <small>(default: disembunyikan · disarankan tetap privat demi keamanan)</small>
+                  </span>
+                </label>
+
+                <label class="pendataan-check">
+                  <input type="checkbox" name="showSosmed" data-opt-sosmed />
+                  <span>
+                    Tampilkan akun Instagram / LinkedIn di profil publik
+                  </span>
+                </label>
+
+                <label class="pendataan-check">
+                  <input type="checkbox" name="showPhoto" data-opt-photo />
+                  <span>
+                    Tambahkan &amp; tampilkan <strong>Foto Profil</strong> di website
+                  </span>
+                </label>
+
+                <div class="pendataan-photo-box" data-photo-box hidden>
+                  <p class="pendataan-photo-note">
+                    Upload foto terkeren yang kamu punya untuk ditampilkan di website, dengan
+                    memperhatikan <strong>batasan-batasan syar'i</strong>. Otomatis dikompresi ringan
+                    ke WebP (tanpa terpotong di preview).
+                  </p>
+                  <input
+                    id="pendataan-foto-input"
+                    name="foto"
+                    type="file"
+                    accept="image/jpeg,image/png,image/webp"
+                    class="karya-file-input"
+                    data-foto-input
+                  />
+                  <p class="karya-field__hint" data-foto-meta>Format JPG/PNG/WebP (maks ~150 KB setelah kompresi).</p>
+                  <div class="karya-upload-preview" data-foto-preview hidden>
+                    <img src="" alt="Pratinjau foto profil" data-foto-preview-img />
+                  </div>
+                </div>
+              </div>
+            </fieldset>
+
             <div class="karya-field">
-              <label for="pendataan-catatan">5. Pesan / Saran untuk Angkatan (Opsional)</label>
+              <label for="pendataan-catatan">Catatan Pribadi untuk Pengurus (Opsional · Selalu Privat)</label>
               <textarea
                 id="pendataan-catatan"
                 name="catatan"
-                rows="3"
-                placeholder="Ide kegiatan, info loker/beasiswa, koreksi ejaan nama, atau salam untuk kawan-kawan..."
+                rows="2"
+                placeholder="Koreksi ejaan nama, saran acara, atau info lain yang hanya dibaca admin..."
                 maxlength="500"
               ></textarea>
             </div>
@@ -175,10 +281,7 @@ import { MEMBERS } from '../data/members';
             <p class="karya-receipt__kicker tabular">TERSIMPAN · JAZAKALLAHU KHAIRAN</p>
             <h2 class="pendataan-done__title">Data kamu sudah masuk!</h2>
             <p class="pendataan-done__copy" data-pendataan-done-summary></p>
-            <p class="pendataan-done__note" data-pendataan-done-note>
-              Terima kasih sudah ikut merapikan data Angkatan 37. Kalau ada pembaruan di kemudian
-              hari, cukup kirim ulang dari halaman ini — pengurus akan memakai kiriman terbaru.
-            </p>
+            <p class="pendataan-done__note" data-pendataan-done-note></p>
             <div class="pendataan-done__actions">
               <button type="button" class="stub-page__btn" data-pendataan-again>
                 Kirim Ulang / Data Lain

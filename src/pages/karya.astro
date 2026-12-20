@@ -95,6 +95,16 @@ import { MEMBERS } from '../data/members';
                 aria-label={`Lihat detail karya ${work.title}`}
                 data-open-work={work.id}
               >
+                {work.aspect === 'portrait' && (
+                  <img
+                    src={work.imageMobile}
+                    alt=""
+                    aria-hidden="true"
+                    loading="lazy"
+                    decoding="async"
+                    class="karya-card__ambient"
+                  />
+                )}
                 <img
                   src={work.image}
                   srcset={`${work.imageMobile} 720w, ${work.image} 1200w`}

@@ -45,6 +45,14 @@ interface AdminPendataanRow {
   kontak_wa?: string | null;
   sosmed?: string | null;
   catatan?: string | null;
+  motto?: string | null;
+  pesan_kesan?: string | null;
+  foto_url?: string | null;
+  show_public?: number;
+  show_photo?: number;
+  show_wa?: number;
+  show_sosmed?: number;
+  profile_status?: string;
   created_at?: string;
 }
 
@@ -70,12 +78,19 @@ function downloadPendataanCsv(rows: AdminPendataanRow[], filename: string): void
   const headers = [
     'Nama Lengkap',
     'Asal Daerah',
-    'Domisili Sekarang',
+    'Tinggal Sekarang',
     'Kategori Kesibukan',
     'Detail Kesibukan',
+    'Motto',
+    'Pesan & Kesan',
     'No. WhatsApp',
     'Instagram / LinkedIn',
-    'Catatan',
+    'Izin Publik',
+    'Tampil Foto',
+    'Tampil WA',
+    'Tampil Sosmed',
+    'Status Profil',
+    'Catatan Internal',
     'Waktu Kirim (UTC)',
   ];
   const lines = [
@@ -87,8 +102,15 @@ function downloadPendataanCsv(rows: AdminPendataanRow[], filename: string): void
         r.domisili_sekarang || '',
         KESIBUKAN_ADMIN_LABELS[r.kesibukan_kategori] || r.kesibukan_kategori,
         r.kesibukan_detail,
+        r.motto || '',
+        r.pesan_kesan || '',
         r.kontak_wa || '',
         r.sosmed || '',
+        r.show_public ? 'Ya' : 'Tidak',
+        r.show_photo ? 'Ya' : 'Tidak',
+        r.show_wa ? 'Ya' : 'Tidak',
+        r.show_sosmed ? 'Ya' : 'Tidak',
+        r.profile_status || 'pending',
         r.catatan || '',
         r.created_at || '',
       ]
@@ -640,25 +662,60 @@ export function initAdmin(): void {
       .map((r) => {
         const kat = KESIBUKAN_ADMIN_LABELS[r.kesibukan_kategori] || r.kesibukan_kategori;
         const when = r.created_at ? r.created_at.slice(0, 16).replace('T', ' ') : '';
-        const place =
-          r.domisili_sekarang && r.domisili_sekarang !== r.asal_daerah
-            ? `Asal ${r.asal_daerah} · Kini ${r.domisili_sekarang}`
-            : `Asal ${r.asal_daerah}`;
+        const place = r.asal_daerah
+          ? r.domisili_sekarang && r.domisili_sekarang !== r.asal_daerah
+            ? `Asal ${r.asal_daerah} · Tinggal ${r.domisili_sekarang}`
+            : `Asal ${r.asal_daerah}`
+          : 'Pembaruan profil / foto (lanjutan)';
         const contactParts = [r.kontak_wa, r.sosmed].filter(Boolean).join(' · ');
+        const status = r.profile_status || 'pending';
+        const statusCls =
+          status === 'approved' ? 'is-approved' : status === 'hidden' ? 'is-rejected' : 'is-pending';
+        const statusLbl =
+          status === 'approved' ? 'TAYANG' : status === 'hidden' ? 'DISEMBUNYIKAN' : 'PENDING';
+        const pubChips = r.show_public
+          ? `<span class="studio-status is-approved">PUB: YA</span>
+             <span class="studio-status ${r.show_wa ? 'is-pending' : 'is-rejected'}">WA: ${r.show_wa ? 'TAMPIL' : 'PRIVAT'}</span>
+             <span class="studio-status ${r.show_photo ? 'is-pending' : 'is-rejected'}">FOTO: ${r.show_photo ? 'TAMPIL' : 'TIDAK'}</span>
+             <span class="studio-status ${r.show_sosmed ? 'is-pending' : 'is-rejected'}">IG: ${r.show_sosmed ? 'TAMPIL' : 'PRIVAT'}</span>`
+          : `<span class="studio-status is-rejected">PRIVAT</span>`;
+        const safeFoto =
+          r.foto_url && (/^data:image\/(?:webp|jpeg|png);base64,/.test(r.foto_url) || /^(https?:\/\/|\/)/.test(r.foto_url))
+            ? r.foto_url
+            : '';
         return `
           <article class="studio-item">
+            ${
+              safeFoto
+                ? `<img src="${escapeHtml(safeFoto)}" alt="Foto ${escapeHtml(r.member_name)}" class="studio-avatar" loading="lazy" />`
+                : ''
+            }
             <div class="studio-item__main">
               <div class="studio-item__meta tabular">
-                <span class="studio-status is-approved">${escapeHtml(kat)}</span>
+                <span class="studio-status ${statusCls}">${statusLbl}</span>
+                <span>${escapeHtml(kat)}</span>
                 ${when ? `<span>${escapeHtml(when)} UTC</span>` : ''}
+                ${pubChips}
               </div>
               <h3 class="studio-item__title">${escapeHtml(r.member_name)}</h3>
               <p class="studio-item__author">${escapeHtml(place)}</p>
-              <p class="studio-item__summary">${escapeHtml(r.kesibukan_detail)}</p>
+              ${r.kesibukan_detail ? `<p class="studio-item__summary">${escapeHtml(r.kesibukan_detail)}</p>` : ''}
+              ${r.motto ? `<p class="studio-item__summary"><strong>Motto:</strong> “${escapeHtml(r.motto)}”</p>` : ''}
+              ${r.pesan_kesan ? `<p class="studio-item__summary"><strong>Pesan &amp; Kesan:</strong> ${escapeHtml(r.pesan_kesan)}</p>` : ''}
               ${contactParts ? `<p class="studio-item__summary tabular">${escapeHtml(contactParts)}</p>` : ''}
-              ${r.catatan ? `<p class="studio-item__summary"><em>“${escapeHtml(r.catatan)}”</em></p>` : ''}
+              ${r.catatan ? `<p class="studio-item__summary"><em>Catatan admin: “${escapeHtml(r.catatan)}”</em></p>` : ''}
             </div>
             <div class="studio-item__actions">
+              ${
+                status !== 'approved' && r.show_public
+                  ? `<button type="button" class="studio-btn studio-btn--sm studio-btn--gold" data-pendataan-act="approved" data-id="${escapeHtml(r.id)}">ACC Publik</button>`
+                  : ''
+              }
+              ${
+                status === 'approved'
+                  ? `<button type="button" class="studio-btn studio-btn--sm studio-btn--ghost" data-pendataan-act="hidden" data-id="${escapeHtml(r.id)}">Sembunyikan</button>`
+                  : ''
+              }
               <button type="button" class="studio-btn studio-btn--sm studio-btn--danger" data-pendataan-del="${escapeHtml(r.id)}">Hapus</button>
             </div>
           </article>`;
@@ -909,6 +966,40 @@ export function initAdmin(): void {
             : `pendataan-manaahel-3726-terbaru-${stamp}.csv`;
         downloadPendataanCsv(rows, name);
         showToast(`CSV berhasil diunduh (${rows.length} baris).`);
+        return;
+      }
+
+      const pendataanActBtn = target.closest<HTMLButtonElement>('[data-pendataan-act]');
+      if (pendataanActBtn) {
+        const id = pendataanActBtn.dataset.id || '';
+        const profile_status = pendataanActBtn.dataset.pendataanAct || 'pending';
+        if (mode === 'local') {
+          pendataanRows = pendataanRows.map((r) => (r.id === id ? { ...r, profile_status } : r));
+          writeLocalJson(LOCAL_KEYS.pendataanLocal, pendataanRows);
+          renderPendataan();
+          showToast(
+            profile_status === 'approved'
+              ? 'Profil disetujui tampil publik (pratinjau lokal).'
+              : 'Profil disembunyikan dari publik (pratinjau lokal).'
+          );
+          return;
+        }
+        const res = await fetch('/api/admin/pendataan', {
+          method: 'PATCH',
+          headers: { 'content-type': 'application/json' },
+          body: JSON.stringify({ id, profile_status }),
+        });
+        if (res.ok) {
+          pendataanRows = pendataanRows.map((r) => (r.id === id ? { ...r, profile_status } : r));
+          renderPendataan();
+          showToast(
+            profile_status === 'approved'
+              ? 'Profil anggota disetujui & langsung tayang di dinding 203 Nama.'
+              : 'Profil disembunyikan dari dinding 203 Nama.'
+          );
+        } else {
+          showToast('Gagal memperbarui status profil.', true);
+        }
         return;
       }
 
