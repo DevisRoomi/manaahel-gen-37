@@ -195,6 +195,25 @@ import { MEMBERS } from '../data/members';
           Buka Tautan Karya ↗
         </a>
       </div>
+      <div class="karya-drawer__edit-box" data-work-edit-box hidden>
+        <button type="button" class="karya-edit-btn" data-detail-edit-btn hidden>
+          Edit Karya Ini ✎
+        </button>
+        <button type="button" class="karya-token-toggle u-draw" data-detail-token-toggle hidden>
+          Punya kode edit dari perangkat lain?
+        </button>
+        <form class="karya-token-form" data-detail-token-form hidden>
+          <input
+            type="text"
+            name="editToken"
+            class="karya-token-input"
+            placeholder="Tempel kode edit karyamu..."
+            autocomplete="off"
+            aria-label="Kode edit karya"
+          />
+          <button type="submit" class="karya-edit-btn">Buka Edit</button>
+        </form>
+      </div>
     </div>
   </aside>
 
@@ -210,24 +229,53 @@ import { MEMBERS } from '../data/members';
     inert
   >
     <div class="market-drawer__head">
-      <span class="market-drawer__code tabular">KIRIM KARYA · GRATIS</span>
+      <span class="market-drawer__code tabular" data-submit-kicker>KIRIM KARYA · GRATIS</span>
       <button type="button" class="market-drawer__close" data-close-submit aria-label="Tutup formulir unggah karya">
         Tutup ✕
       </button>
     </div>
 
     <div class="market-drawer__content" data-submit-scroll data-lenis-prevent>
-      <h2 id="karya-submit-title" class="market-drawer__title">Bagikan Karyamu</h2>
-      <p class="market-drawer__desc">
+      <h2 id="karya-submit-title" class="market-drawer__title" data-submit-title>Bagikan Karyamu</h2>
+      <p class="market-drawer__desc" data-submit-desc>
         Bisa untuk <strong>buku / e-book PDF</strong>, <strong>video tutorial &amp; YouTube</strong>,
         desain, foto, kaligrafi, tulisan, audio kajian, template, atau proyek koding. Langsung tayang
         dan bebas biaya.
       </p>
 
-      <div class="karya-submit-note">
+      <div class="karya-submit-note" data-submit-note>
         <strong>Tips file besar (PDF / video):</strong> Unggah dulu ke <em>Google Drive</em> (set akses
         “Siapa saja yang memiliki link”) atau <em>YouTube</em>, lalu tempel tautannya di bawah. Link
         YouTube otomatis tampil sebagai pemutar video di halaman detail.
+      </div>
+
+      {/* One-time Edit Token Receipt Card (shown after publish succeeds) */}
+      <div class="karya-receipt" data-edit-receipt hidden role="status" aria-live="polite">
+        <p class="karya-receipt__kicker tabular">TERBIT · SIMPAN AKSES EDIT</p>
+        <h3 class="karya-receipt__title">Alhamdulillah, karyamu langsung tayang!</h3>
+        <p class="karya-receipt__desc">
+          Perangkat ini sudah otomatis menyimpan akses edit. Simpan <strong>Link Edit</strong> atau{' '}
+          <strong>Kode Edit</strong> di bawah jika nanti ingin memperbaiki deskripsi atau ganti
+          sampul dari HP/laptop lain.
+        </p>
+        <div class="karya-receipt__row">
+          <label class="karya-receipt__label" for="karya-receipt-code">Kode Edit Pribadi</label>
+          <div class="karya-receipt__copy-wrap">
+            <input id="karya-receipt-code" type="text" readonly data-receipt-code />
+            <button type="button" class="karya-edit-btn" data-copy-code>Salin</button>
+          </div>
+        </div>
+        <div class="karya-receipt__row">
+          <label class="karya-receipt__label" for="karya-receipt-link">Link Edit Langsung</label>
+          <div class="karya-receipt__copy-wrap">
+            <input id="karya-receipt-link" type="text" readonly data-receipt-link />
+            <button type="button" class="karya-edit-btn" data-copy-link>Salin Link</button>
+          </div>
+        </div>
+        <p class="karya-receipt__feedback" data-receipt-feedback aria-live="polite"></p>
+        <button type="button" class="market-drawer__wa karya-form__submit" data-receipt-done>
+          Selesai &amp; Lihat Karya →
+        </button>
       </div>
 
       <form class="karya-form" data-karya-form novalidate>
@@ -331,12 +379,15 @@ import { MEMBERS } from '../data/members';
           </p>
           <div class="karya-upload-preview" data-upload-preview hidden>
             <img src="" alt="Pratinjau gambar yang akan diunggah" data-upload-preview-img />
+            <button type="button" class="karya-remove-cover" data-remove-cover-btn hidden>
+              Hapus sampul saat ini
+            </button>
           </div>
         </div>
 
         <p class="karya-form__status" data-form-status role="status" aria-live="polite"></p>
 
-        <button type="submit" class="market-drawer__wa karya-form__submit">
+        <button type="submit" class="market-drawer__wa karya-form__submit" data-submit-btn>
           Terbitkan Karya Gratis →
         </button>
       </form>

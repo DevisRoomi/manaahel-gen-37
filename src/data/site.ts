@@ -62,11 +62,11 @@ export const site = {
     {
       index: '04',
       title: 'Manaahel Market',
-      subtitle: 'Katalog merchandise resmi: Kaos Boxy, Tumbler MTS 37, dan Paket Stiker + Ganci.',
+      subtitle: 'Arsip konsep & contoh desain merchandise Angkatan 37 (belum dibuka untuk pemesanan).',
       href: '/market',
       preview: '/media/market/tee-white-1200.webp',
-      previewAlt: 'Mockup studio Boxy-Fit Oversize Tee Manaahel 3726',
-      previewCap: 'Manaahel Market · Official Drops',
+      previewAlt: 'Mockup konsep Boxy-Fit Oversize Tee Manaahel 3726',
+      previewCap: 'Manaahel Market · Arsip Konsep 3726',
     },
   ],
 } as const;

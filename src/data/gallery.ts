@@ -71,7 +71,7 @@ export const STORY_STREAM: readonly StorySlot[] = [
     kind: 'col',
     plates: [
       { id: 'koreografi-navy', plane: 'fg', microLabel: 'LAPANGAN · 2026', aspect: '16/9', offset: 'top', hero: true },
-      { id: 'koreo-sore-02', plane: 'fg', microLabel: 'SIMETRI · 3726', aspect: '4/3', offset: 'low' },
+      { id: 'koreo-sore-07', plane: 'fg', microLabel: 'FORMASI NAVY · 2026', aspect: '4/3', offset: 'low' },
     ],
   },
   {
@@ -105,14 +105,14 @@ export const STORY_STREAM: readonly StorySlot[] = [
     kind: 'col',
     plates: [
       { id: 'fotbar-masjid', plane: 'fg', microLabel: "MASJID JAMI' · 2026", aspect: '16/10', offset: 'top', hero: true },
-      { id: 'fotbar-kelas3-02', plane: 'fg', microLabel: 'KELAS 3 · 2026', aspect: '16/9', offset: 'low' },
+      { id: 'koreo-latihan-03', plane: 'fg', microLabel: 'MAROON · FORMASI', aspect: '4/3', offset: 'low' },
     ],
   },
   {
     chapter: 3,
     kind: 'spacer',
     plates: [
-      { id: 'koreo-sore-08', plane: 'bg', microLabel: 'DRONE · 3726', aspect: '4/3', offset: 'mid' },
+      { id: 'koreo-latihan-06', plane: 'bg', microLabel: 'LATIHAN · 3726', aspect: '4/3', offset: 'mid' },
     ],
   },
 
@@ -208,7 +208,7 @@ export const STORY_STREAM: readonly StorySlot[] = [
 ];
 
 /**
- * 151 visually verified, 100% pure Angkatan 37 Manaahel Generation photographs.
+ * 141 visually verified, 100% pure Angkatan 37 Manaahel Generation photographs.
  * Zero non-cohort folders, zero Nextcloud runtime dependency (local static WebP thumbnails + 1280w lightbox plates).
  */
 export const GALLERY_PHOTOS: readonly GalleryPhoto[] = [
@@ -270,21 +270,6 @@ export const GALLERY_PHOTOS: readonly GalleryPhoto[] = [
     "categoryLabel": "Koreografi & Formasi"
   },
   {
-    "id": "fotbar-kelas3-02",
-    "title": "Foto Bersama Kelas 3 di Depan Masjid",
-    "category": "koreografi",
-    "period": "Semester 2 · 2026",
-    "location": "Masjid Jami' Al-Furqon",
-    "caption": "Kebersamaan seluruh kelas 3 di pelataran lengkung arsitektur Masjid Jami’ Al-Furqon.",
-    "src": "/media/galeri/fotbar-kelas3-02-1280.webp",
-    "srcThumb": "/media/galeri/fotbar-kelas3-02-640.webp",
-    "width": 1280,
-    "height": 720,
-    "featured": true,
-    "code": "MNHL-G005",
-    "categoryLabel": "Koreografi & Formasi"
-  },
-  {
     "id": "koreografi-closeup",
     "title": "Detail Formasi Koreografi 3726",
     "category": "koreografi",
@@ -295,7 +280,7 @@ export const GALLERY_PHOTOS: readonly GalleryPhoto[] = [
     "srcThumb": "/media/hero/koreografi-closeup-900.webp",
     "width": 1800,
     "height": 1013,
-    "code": "MNHL-G006",
+    "code": "MNHL-G005",
     "categoryLabel": "Koreografi & Formasi"
   },
   {
@@ -309,7 +294,7 @@ export const GALLERY_PHOTOS: readonly GalleryPhoto[] = [
     "srcThumb": "/media/stage2/academy-halaqah-760.webp",
     "width": 1400,
     "height": 1050,
-    "code": "MNHL-G007",
+    "code": "MNHL-G006",
     "categoryLabel": "Manaahel Academy"
   },
   {
@@ -323,7 +308,7 @@ export const GALLERY_PHOTOS: readonly GalleryPhoto[] = [
     "srcThumb": "/media/galeri/photobooth-01-640.webp",
     "width": 1024,
     "height": 1365,
-    "code": "MNHL-G008",
+    "code": "MNHL-G007",
     "categoryLabel": "Photobooth & Mading"
   },
   {
@@ -337,7 +322,7 @@ export const GALLERY_PHOTOS: readonly GalleryPhoto[] = [
     "srcThumb": "/media/galeri/photobooth-02-640.webp",
     "width": 1024,
     "height": 1365,
-    "code": "MNHL-G009",
+    "code": "MNHL-G008",
     "categoryLabel": "Photobooth & Mading"
   },
   {
@@ -351,7 +336,7 @@ export const GALLERY_PHOTOS: readonly GalleryPhoto[] = [
     "srcThumb": "/media/galeri/mading-kls3-02-640.webp",
     "width": 1280,
     "height": 960,
-    "code": "MNHL-G010",
+    "code": "MNHL-G009",
     "categoryLabel": "Photobooth & Mading"
   },
   {
@@ -365,7 +350,7 @@ export const GALLERY_PHOTOS: readonly GalleryPhoto[] = [
     "srcThumb": "/media/galeri/liga-santri-01-640.webp",
     "width": 1280,
     "height": 960,
-    "code": "MNHL-G011",
+    "code": "MNHL-G010",
     "categoryLabel": "Panggung & Acara"
   },
   {
@@ -379,7 +364,7 @@ export const GALLERY_PHOTOS: readonly GalleryPhoto[] = [
     "srcThumb": "/media/manaahel/academy-circle-720.webp",
     "width": 1280,
     "height": 960,
-    "code": "MNHL-G012",
+    "code": "MNHL-G011",
     "categoryLabel": "Manaahel Academy"
   },
   {
@@ -394,7 +379,7 @@ export const GALLERY_PHOTOS: readonly GalleryPhoto[] = [
     "width": 1280,
     "height": 848,
     "featured": false,
-    "code": "MNHL-G013",
+    "code": "MNHL-G012",
     "categoryLabel": "Koreografi & Formasi"
   },
   {
@@ -409,7 +394,7 @@ export const GALLERY_PHOTOS: readonly GalleryPhoto[] = [
     "width": 1280,
     "height": 960,
     "featured": false,
-    "code": "MNHL-G014",
+    "code": "MNHL-G013",
     "categoryLabel": "Potret Daerah"
   },
   {
@@ -424,7 +409,7 @@ export const GALLERY_PHOTOS: readonly GalleryPhoto[] = [
     "width": 1024,
     "height": 1365,
     "featured": false,
-    "code": "MNHL-G015",
+    "code": "MNHL-G014",
     "categoryLabel": "Forum & Kebersamaan"
   },
   {
@@ -439,7 +424,7 @@ export const GALLERY_PHOTOS: readonly GalleryPhoto[] = [
     "width": 1024,
     "height": 1365,
     "featured": false,
-    "code": "MNHL-G016",
+    "code": "MNHL-G015",
     "categoryLabel": "Photobooth & Mading"
   },
   {
@@ -454,38 +439,8 @@ export const GALLERY_PHOTOS: readonly GalleryPhoto[] = [
     "width": 1280,
     "height": 960,
     "featured": false,
-    "code": "MNHL-G017",
+    "code": "MNHL-G016",
     "categoryLabel": "Panggung & Acara"
-  },
-  {
-    "id": "acad-01",
-    "title": "Sesi Manaahel Academy · 01",
-    "category": "academy",
-    "period": "2025 · 2026",
-    "location": "Ma'had Al-Furqon Al-Islami",
-    "caption": "Dokumentasi kelas bimbingan Bahasa Arab, nahwu-sharaf, dan baca kitab Manaahel Academy.",
-    "src": "/media/galeri/acad-01-1280.webp",
-    "srcThumb": "/media/galeri/acad-01-480.webp",
-    "width": 1280,
-    "height": 960,
-    "featured": false,
-    "code": "MNHL-G018",
-    "categoryLabel": "Manaahel Academy"
-  },
-  {
-    "id": "koreo-sore-02",
-    "title": "Koreografi Sore 3726 · 02",
-    "category": "koreografi",
-    "period": "Semester 2 · 2026",
-    "location": "Lapangan Ma'had Al-Furqon",
-    "caption": "Momen formasi koreografi sore hari Angkatan 37 di lapangan utama Ma’had Al-Furqon.",
-    "src": "/media/galeri/koreo-sore-02-1280.webp",
-    "srcThumb": "/media/galeri/koreo-sore-02-480.webp",
-    "width": 1280,
-    "height": 960,
-    "featured": true,
-    "code": "MNHL-G019",
-    "categoryLabel": "Koreografi & Formasi"
   },
   {
     "id": "daerah-02",
@@ -499,7 +454,7 @@ export const GALLERY_PHOTOS: readonly GalleryPhoto[] = [
     "width": 1280,
     "height": 848,
     "featured": false,
-    "code": "MNHL-G020",
+    "code": "MNHL-G017",
     "categoryLabel": "Potret Daerah"
   },
   {
@@ -514,7 +469,7 @@ export const GALLERY_PHOTOS: readonly GalleryPhoto[] = [
     "width": 1024,
     "height": 1365,
     "featured": false,
-    "code": "MNHL-G021",
+    "code": "MNHL-G018",
     "categoryLabel": "Forum & Kebersamaan"
   },
   {
@@ -529,7 +484,7 @@ export const GALLERY_PHOTOS: readonly GalleryPhoto[] = [
     "width": 1024,
     "height": 1365,
     "featured": false,
-    "code": "MNHL-G022",
+    "code": "MNHL-G019",
     "categoryLabel": "Photobooth & Mading"
   },
   {
@@ -544,23 +499,8 @@ export const GALLERY_PHOTOS: readonly GalleryPhoto[] = [
     "width": 1280,
     "height": 848,
     "featured": false,
-    "code": "MNHL-G023",
+    "code": "MNHL-G020",
     "categoryLabel": "Panggung & Acara"
-  },
-  {
-    "id": "acad-02",
-    "title": "Sesi Manaahel Academy · 02",
-    "category": "academy",
-    "period": "2025 · 2026",
-    "location": "Ma'had Al-Furqon Al-Islami",
-    "caption": "Dokumentasi kelas bimbingan Bahasa Arab, nahwu-sharaf, dan baca kitab Manaahel Academy.",
-    "src": "/media/galeri/acad-02-1280.webp",
-    "srcThumb": "/media/galeri/acad-02-480.webp",
-    "width": 1280,
-    "height": 960,
-    "featured": false,
-    "code": "MNHL-G024",
-    "categoryLabel": "Manaahel Academy"
   },
   {
     "id": "koreo-sore-03",
@@ -574,7 +514,7 @@ export const GALLERY_PHOTOS: readonly GalleryPhoto[] = [
     "width": 1280,
     "height": 960,
     "featured": false,
-    "code": "MNHL-G025",
+    "code": "MNHL-G021",
     "categoryLabel": "Koreografi & Formasi"
   },
   {
@@ -589,7 +529,7 @@ export const GALLERY_PHOTOS: readonly GalleryPhoto[] = [
     "width": 1280,
     "height": 960,
     "featured": false,
-    "code": "MNHL-G026",
+    "code": "MNHL-G022",
     "categoryLabel": "Potret Daerah"
   },
   {
@@ -604,7 +544,7 @@ export const GALLERY_PHOTOS: readonly GalleryPhoto[] = [
     "width": 1024,
     "height": 1365,
     "featured": false,
-    "code": "MNHL-G027",
+    "code": "MNHL-G023",
     "categoryLabel": "Forum & Kebersamaan"
   },
   {
@@ -619,23 +559,8 @@ export const GALLERY_PHOTOS: readonly GalleryPhoto[] = [
     "width": 1024,
     "height": 1365,
     "featured": false,
-    "code": "MNHL-G028",
+    "code": "MNHL-G024",
     "categoryLabel": "Photobooth & Mading"
-  },
-  {
-    "id": "masro-sem1-06",
-    "title": "Teater Masrohiyyah Kelas 3 · Kelas 3b 03",
-    "category": "panggung",
-    "period": "Semester 1 · 2025",
-    "location": "Panggung Utama Ma'had",
-    "caption": "Penampilan drama berbahasa Arab kreatif karya santri kelas 3 Angkatan 37.",
-    "src": "/media/galeri/masro-sem1-06-1280.webp",
-    "srcThumb": "/media/galeri/masro-sem1-06-480.webp",
-    "width": 1280,
-    "height": 848,
-    "featured": false,
-    "code": "MNHL-G029",
-    "categoryLabel": "Panggung & Acara"
   },
   {
     "id": "acad-03",
@@ -649,7 +574,7 @@ export const GALLERY_PHOTOS: readonly GalleryPhoto[] = [
     "width": 1024,
     "height": 1365,
     "featured": false,
-    "code": "MNHL-G030",
+    "code": "MNHL-G025",
     "categoryLabel": "Manaahel Academy"
   },
   {
@@ -664,7 +589,7 @@ export const GALLERY_PHOTOS: readonly GalleryPhoto[] = [
     "width": 1280,
     "height": 960,
     "featured": false,
-    "code": "MNHL-G031",
+    "code": "MNHL-G026",
     "categoryLabel": "Koreografi & Formasi"
   },
   {
@@ -679,7 +604,7 @@ export const GALLERY_PHOTOS: readonly GalleryPhoto[] = [
     "width": 1024,
     "height": 1546,
     "featured": false,
-    "code": "MNHL-G032",
+    "code": "MNHL-G027",
     "categoryLabel": "Potret Daerah"
   },
   {
@@ -694,7 +619,7 @@ export const GALLERY_PHOTOS: readonly GalleryPhoto[] = [
     "width": 1024,
     "height": 1365,
     "featured": false,
-    "code": "MNHL-G033",
+    "code": "MNHL-G028",
     "categoryLabel": "Forum & Kebersamaan"
   },
   {
@@ -709,7 +634,7 @@ export const GALLERY_PHOTOS: readonly GalleryPhoto[] = [
     "width": 1024,
     "height": 1365,
     "featured": false,
-    "code": "MNHL-G034",
+    "code": "MNHL-G029",
     "categoryLabel": "Photobooth & Mading"
   },
   {
@@ -724,7 +649,7 @@ export const GALLERY_PHOTOS: readonly GalleryPhoto[] = [
     "width": 1280,
     "height": 848,
     "featured": false,
-    "code": "MNHL-G035",
+    "code": "MNHL-G030",
     "categoryLabel": "Panggung & Acara"
   },
   {
@@ -739,23 +664,8 @@ export const GALLERY_PHOTOS: readonly GalleryPhoto[] = [
     "width": 1024,
     "height": 1365,
     "featured": false,
-    "code": "MNHL-G036",
+    "code": "MNHL-G031",
     "categoryLabel": "Manaahel Academy"
-  },
-  {
-    "id": "koreo-sore-08",
-    "title": "Koreografi Sore 3726 · 05",
-    "category": "koreografi",
-    "period": "Semester 2 · 2026",
-    "location": "Lapangan Ma'had Al-Furqon",
-    "caption": "Momen formasi koreografi sore hari Angkatan 37 di lapangan utama Ma’had Al-Furqon.",
-    "src": "/media/galeri/koreo-sore-08-1280.webp",
-    "srcThumb": "/media/galeri/koreo-sore-08-480.webp",
-    "width": 1280,
-    "height": 960,
-    "featured": false,
-    "code": "MNHL-G037",
-    "categoryLabel": "Koreografi & Formasi"
   },
   {
     "id": "daerah-05",
@@ -769,7 +679,7 @@ export const GALLERY_PHOTOS: readonly GalleryPhoto[] = [
     "width": 1280,
     "height": 960,
     "featured": true,
-    "code": "MNHL-G038",
+    "code": "MNHL-G032",
     "categoryLabel": "Potret Daerah"
   },
   {
@@ -784,7 +694,7 @@ export const GALLERY_PHOTOS: readonly GalleryPhoto[] = [
     "width": 1024,
     "height": 1365,
     "featured": false,
-    "code": "MNHL-G039",
+    "code": "MNHL-G033",
     "categoryLabel": "Forum & Kebersamaan"
   },
   {
@@ -799,7 +709,7 @@ export const GALLERY_PHOTOS: readonly GalleryPhoto[] = [
     "width": 1280,
     "height": 960,
     "featured": false,
-    "code": "MNHL-G040",
+    "code": "MNHL-G034",
     "categoryLabel": "Photobooth & Mading"
   },
   {
@@ -814,7 +724,7 @@ export const GALLERY_PHOTOS: readonly GalleryPhoto[] = [
     "width": 1280,
     "height": 720,
     "featured": false,
-    "code": "MNHL-G041",
+    "code": "MNHL-G035",
     "categoryLabel": "Panggung & Acara"
   },
   {
@@ -829,7 +739,7 @@ export const GALLERY_PHOTOS: readonly GalleryPhoto[] = [
     "width": 1024,
     "height": 1365,
     "featured": false,
-    "code": "MNHL-G042",
+    "code": "MNHL-G036",
     "categoryLabel": "Manaahel Academy"
   },
   {
@@ -844,7 +754,7 @@ export const GALLERY_PHOTOS: readonly GalleryPhoto[] = [
     "width": 1280,
     "height": 960,
     "featured": false,
-    "code": "MNHL-G043",
+    "code": "MNHL-G037",
     "categoryLabel": "Koreografi & Formasi"
   },
   {
@@ -859,23 +769,8 @@ export const GALLERY_PHOTOS: readonly GalleryPhoto[] = [
     "width": 1024,
     "height": 1546,
     "featured": false,
-    "code": "MNHL-G044",
+    "code": "MNHL-G038",
     "categoryLabel": "Potret Daerah"
-  },
-  {
-    "id": "forum-navy-07",
-    "title": "Forum Jas Navy Manaahel · 06",
-    "category": "kebersamaan",
-    "period": "Semester 1 · 2025",
-    "location": "Ma'had Al-Furqon, Sidayu",
-    "caption": "Potret kekompakan Angkatan 37 mengenakan jas angkatan navy berlogo kaligrafi Kufi.",
-    "src": "/media/galeri/forum-navy-07-1280.webp",
-    "srcThumb": "/media/galeri/forum-navy-07-480.webp",
-    "width": 1024,
-    "height": 1365,
-    "featured": false,
-    "code": "MNHL-G045",
-    "categoryLabel": "Forum & Kebersamaan"
   },
   {
     "id": "pb-3726-06",
@@ -889,7 +784,7 @@ export const GALLERY_PHOTOS: readonly GalleryPhoto[] = [
     "width": 1024,
     "height": 1365,
     "featured": false,
-    "code": "MNHL-G046",
+    "code": "MNHL-G039",
     "categoryLabel": "Photobooth & Mading"
   },
   {
@@ -904,7 +799,7 @@ export const GALLERY_PHOTOS: readonly GalleryPhoto[] = [
     "width": 1280,
     "height": 720,
     "featured": false,
-    "code": "MNHL-G047",
+    "code": "MNHL-G040",
     "categoryLabel": "Panggung & Acara"
   },
   {
@@ -919,7 +814,7 @@ export const GALLERY_PHOTOS: readonly GalleryPhoto[] = [
     "width": 1280,
     "height": 960,
     "featured": false,
-    "code": "MNHL-G048",
+    "code": "MNHL-G041",
     "categoryLabel": "Manaahel Academy"
   },
   {
@@ -934,7 +829,7 @@ export const GALLERY_PHOTOS: readonly GalleryPhoto[] = [
     "width": 1280,
     "height": 960,
     "featured": false,
-    "code": "MNHL-G049",
+    "code": "MNHL-G042",
     "categoryLabel": "Koreografi & Formasi"
   },
   {
@@ -949,7 +844,7 @@ export const GALLERY_PHOTOS: readonly GalleryPhoto[] = [
     "width": 1280,
     "height": 960,
     "featured": false,
-    "code": "MNHL-G050",
+    "code": "MNHL-G043",
     "categoryLabel": "Potret Daerah"
   },
   {
@@ -964,7 +859,7 @@ export const GALLERY_PHOTOS: readonly GalleryPhoto[] = [
     "width": 1024,
     "height": 1365,
     "featured": false,
-    "code": "MNHL-G051",
+    "code": "MNHL-G044",
     "categoryLabel": "Forum & Kebersamaan"
   },
   {
@@ -979,7 +874,7 @@ export const GALLERY_PHOTOS: readonly GalleryPhoto[] = [
     "width": 1024,
     "height": 1365,
     "featured": false,
-    "code": "MNHL-G052",
+    "code": "MNHL-G045",
     "categoryLabel": "Photobooth & Mading"
   },
   {
@@ -994,7 +889,7 @@ export const GALLERY_PHOTOS: readonly GalleryPhoto[] = [
     "width": 1280,
     "height": 720,
     "featured": false,
-    "code": "MNHL-G053",
+    "code": "MNHL-G046",
     "categoryLabel": "Panggung & Acara"
   },
   {
@@ -1009,7 +904,7 @@ export const GALLERY_PHOTOS: readonly GalleryPhoto[] = [
     "width": 1024,
     "height": 1365,
     "featured": false,
-    "code": "MNHL-G054",
+    "code": "MNHL-G047",
     "categoryLabel": "Manaahel Academy"
   },
   {
@@ -1024,7 +919,7 @@ export const GALLERY_PHOTOS: readonly GalleryPhoto[] = [
     "width": 1280,
     "height": 960,
     "featured": false,
-    "code": "MNHL-G055",
+    "code": "MNHL-G048",
     "categoryLabel": "Koreografi & Formasi"
   },
   {
@@ -1039,23 +934,8 @@ export const GALLERY_PHOTOS: readonly GalleryPhoto[] = [
     "width": 1280,
     "height": 960,
     "featured": false,
-    "code": "MNHL-G056",
+    "code": "MNHL-G049",
     "categoryLabel": "Potret Daerah"
-  },
-  {
-    "id": "forum-navy-10",
-    "title": "Forum Jas Navy Manaahel · 08",
-    "category": "kebersamaan",
-    "period": "Semester 1 · 2025",
-    "location": "Ma'had Al-Furqon, Sidayu",
-    "caption": "Potret kekompakan Angkatan 37 mengenakan jas angkatan navy berlogo kaligrafi Kufi.",
-    "src": "/media/galeri/forum-navy-10-1280.webp",
-    "srcThumb": "/media/galeri/forum-navy-10-480.webp",
-    "width": 1024,
-    "height": 1365,
-    "featured": false,
-    "code": "MNHL-G057",
-    "categoryLabel": "Forum & Kebersamaan"
   },
   {
     "id": "pb-3726-08",
@@ -1069,7 +949,7 @@ export const GALLERY_PHOTOS: readonly GalleryPhoto[] = [
     "width": 1280,
     "height": 960,
     "featured": false,
-    "code": "MNHL-G058",
+    "code": "MNHL-G050",
     "categoryLabel": "Photobooth & Mading"
   },
   {
@@ -1084,7 +964,7 @@ export const GALLERY_PHOTOS: readonly GalleryPhoto[] = [
     "width": 1280,
     "height": 720,
     "featured": false,
-    "code": "MNHL-G059",
+    "code": "MNHL-G051",
     "categoryLabel": "Panggung & Acara"
   },
   {
@@ -1099,7 +979,7 @@ export const GALLERY_PHOTOS: readonly GalleryPhoto[] = [
     "width": 1280,
     "height": 960,
     "featured": false,
-    "code": "MNHL-G060",
+    "code": "MNHL-G052",
     "categoryLabel": "Koreografi & Formasi"
   },
   {
@@ -1114,7 +994,7 @@ export const GALLERY_PHOTOS: readonly GalleryPhoto[] = [
     "width": 1280,
     "height": 848,
     "featured": false,
-    "code": "MNHL-G061",
+    "code": "MNHL-G053",
     "categoryLabel": "Potret Daerah"
   },
   {
@@ -1129,7 +1009,7 @@ export const GALLERY_PHOTOS: readonly GalleryPhoto[] = [
     "width": 1024,
     "height": 1365,
     "featured": false,
-    "code": "MNHL-G062",
+    "code": "MNHL-G054",
     "categoryLabel": "Forum & Kebersamaan"
   },
   {
@@ -1144,7 +1024,7 @@ export const GALLERY_PHOTOS: readonly GalleryPhoto[] = [
     "width": 1024,
     "height": 1365,
     "featured": false,
-    "code": "MNHL-G063",
+    "code": "MNHL-G055",
     "categoryLabel": "Photobooth & Mading"
   },
   {
@@ -1159,7 +1039,7 @@ export const GALLERY_PHOTOS: readonly GalleryPhoto[] = [
     "width": 1280,
     "height": 848,
     "featured": false,
-    "code": "MNHL-G064",
+    "code": "MNHL-G056",
     "categoryLabel": "Panggung & Acara"
   },
   {
@@ -1174,7 +1054,7 @@ export const GALLERY_PHOTOS: readonly GalleryPhoto[] = [
     "width": 1280,
     "height": 960,
     "featured": false,
-    "code": "MNHL-G065",
+    "code": "MNHL-G057",
     "categoryLabel": "Koreografi & Formasi"
   },
   {
@@ -1189,7 +1069,7 @@ export const GALLERY_PHOTOS: readonly GalleryPhoto[] = [
     "width": 1280,
     "height": 848,
     "featured": false,
-    "code": "MNHL-G066",
+    "code": "MNHL-G058",
     "categoryLabel": "Potret Daerah"
   },
   {
@@ -1204,7 +1084,7 @@ export const GALLERY_PHOTOS: readonly GalleryPhoto[] = [
     "width": 1280,
     "height": 960,
     "featured": false,
-    "code": "MNHL-G067",
+    "code": "MNHL-G059",
     "categoryLabel": "Forum & Kebersamaan"
   },
   {
@@ -1219,23 +1099,8 @@ export const GALLERY_PHOTOS: readonly GalleryPhoto[] = [
     "width": 1024,
     "height": 1365,
     "featured": false,
-    "code": "MNHL-G068",
+    "code": "MNHL-G060",
     "categoryLabel": "Photobooth & Mading"
-  },
-  {
-    "id": "hadiah-mnhl-02",
-    "title": "Apresiasi Manaahel Competition · 02",
-    "category": "panggung",
-    "period": "Semester 2 · 2026",
-    "location": "Panggung Utama Ma'had",
-    "caption": "Penyerahan trofi dan penghargaan bagi para juara perlombaan internal Manaahel.",
-    "src": "/media/galeri/hadiah-mnhl-02-1280.webp",
-    "srcThumb": "/media/galeri/hadiah-mnhl-02-480.webp",
-    "width": 1280,
-    "height": 960,
-    "featured": false,
-    "code": "MNHL-G069",
-    "categoryLabel": "Panggung & Acara"
   },
   {
     "id": "koreo-latihan-06",
@@ -1249,7 +1114,7 @@ export const GALLERY_PHOTOS: readonly GalleryPhoto[] = [
     "width": 1280,
     "height": 960,
     "featured": false,
-    "code": "MNHL-G070",
+    "code": "MNHL-G061",
     "categoryLabel": "Koreografi & Formasi"
   },
   {
@@ -1264,7 +1129,7 @@ export const GALLERY_PHOTOS: readonly GalleryPhoto[] = [
     "width": 1280,
     "height": 848,
     "featured": false,
-    "code": "MNHL-G071",
+    "code": "MNHL-G062",
     "categoryLabel": "Potret Daerah"
   },
   {
@@ -1279,7 +1144,7 @@ export const GALLERY_PHOTOS: readonly GalleryPhoto[] = [
     "width": 1024,
     "height": 1365,
     "featured": false,
-    "code": "MNHL-G072",
+    "code": "MNHL-G063",
     "categoryLabel": "Forum & Kebersamaan"
   },
   {
@@ -1294,7 +1159,7 @@ export const GALLERY_PHOTOS: readonly GalleryPhoto[] = [
     "width": 1024,
     "height": 1365,
     "featured": false,
-    "code": "MNHL-G073",
+    "code": "MNHL-G064",
     "categoryLabel": "Photobooth & Mading"
   },
   {
@@ -1309,7 +1174,7 @@ export const GALLERY_PHOTOS: readonly GalleryPhoto[] = [
     "width": 1280,
     "height": 848,
     "featured": false,
-    "code": "MNHL-G074",
+    "code": "MNHL-G065",
     "categoryLabel": "Panggung & Acara"
   },
   {
@@ -1324,7 +1189,7 @@ export const GALLERY_PHOTOS: readonly GalleryPhoto[] = [
     "width": 1280,
     "height": 960,
     "featured": false,
-    "code": "MNHL-G075",
+    "code": "MNHL-G066",
     "categoryLabel": "Koreografi & Formasi"
   },
   {
@@ -1339,7 +1204,7 @@ export const GALLERY_PHOTOS: readonly GalleryPhoto[] = [
     "width": 1280,
     "height": 848,
     "featured": false,
-    "code": "MNHL-G076",
+    "code": "MNHL-G067",
     "categoryLabel": "Potret Daerah"
   },
   {
@@ -1354,7 +1219,7 @@ export const GALLERY_PHOTOS: readonly GalleryPhoto[] = [
     "width": 1280,
     "height": 960,
     "featured": false,
-    "code": "MNHL-G077",
+    "code": "MNHL-G068",
     "categoryLabel": "Forum & Kebersamaan"
   },
   {
@@ -1369,7 +1234,7 @@ export const GALLERY_PHOTOS: readonly GalleryPhoto[] = [
     "width": 1024,
     "height": 1365,
     "featured": false,
-    "code": "MNHL-G078",
+    "code": "MNHL-G069",
     "categoryLabel": "Photobooth & Mading"
   },
   {
@@ -1384,7 +1249,7 @@ export const GALLERY_PHOTOS: readonly GalleryPhoto[] = [
     "width": 1280,
     "height": 960,
     "featured": false,
-    "code": "MNHL-G079",
+    "code": "MNHL-G070",
     "categoryLabel": "Panggung & Acara"
   },
   {
@@ -1399,7 +1264,7 @@ export const GALLERY_PHOTOS: readonly GalleryPhoto[] = [
     "width": 1280,
     "height": 848,
     "featured": false,
-    "code": "MNHL-G080",
+    "code": "MNHL-G071",
     "categoryLabel": "Koreografi & Formasi"
   },
   {
@@ -1414,7 +1279,7 @@ export const GALLERY_PHOTOS: readonly GalleryPhoto[] = [
     "width": 1280,
     "height": 848,
     "featured": false,
-    "code": "MNHL-G081",
+    "code": "MNHL-G072",
     "categoryLabel": "Potret Daerah"
   },
   {
@@ -1429,7 +1294,7 @@ export const GALLERY_PHOTOS: readonly GalleryPhoto[] = [
     "width": 1280,
     "height": 960,
     "featured": false,
-    "code": "MNHL-G082",
+    "code": "MNHL-G073",
     "categoryLabel": "Forum & Kebersamaan"
   },
   {
@@ -1444,7 +1309,7 @@ export const GALLERY_PHOTOS: readonly GalleryPhoto[] = [
     "width": 1024,
     "height": 1365,
     "featured": false,
-    "code": "MNHL-G083",
+    "code": "MNHL-G074",
     "categoryLabel": "Photobooth & Mading"
   },
   {
@@ -1459,7 +1324,7 @@ export const GALLERY_PHOTOS: readonly GalleryPhoto[] = [
     "width": 1280,
     "height": 848,
     "featured": false,
-    "code": "MNHL-G084",
+    "code": "MNHL-G075",
     "categoryLabel": "Panggung & Acara"
   },
   {
@@ -1474,7 +1339,7 @@ export const GALLERY_PHOTOS: readonly GalleryPhoto[] = [
     "width": 1280,
     "height": 960,
     "featured": false,
-    "code": "MNHL-G085",
+    "code": "MNHL-G076",
     "categoryLabel": "Koreografi & Formasi"
   },
   {
@@ -1489,7 +1354,7 @@ export const GALLERY_PHOTOS: readonly GalleryPhoto[] = [
     "width": 1280,
     "height": 960,
     "featured": false,
-    "code": "MNHL-G086",
+    "code": "MNHL-G077",
     "categoryLabel": "Potret Daerah"
   },
   {
@@ -1504,7 +1369,7 @@ export const GALLERY_PHOTOS: readonly GalleryPhoto[] = [
     "width": 1280,
     "height": 960,
     "featured": false,
-    "code": "MNHL-G087",
+    "code": "MNHL-G078",
     "categoryLabel": "Forum & Kebersamaan"
   },
   {
@@ -1519,7 +1384,7 @@ export const GALLERY_PHOTOS: readonly GalleryPhoto[] = [
     "width": 1280,
     "height": 960,
     "featured": false,
-    "code": "MNHL-G088",
+    "code": "MNHL-G079",
     "categoryLabel": "Photobooth & Mading"
   },
   {
@@ -1534,7 +1399,7 @@ export const GALLERY_PHOTOS: readonly GalleryPhoto[] = [
     "width": 1280,
     "height": 848,
     "featured": false,
-    "code": "MNHL-G089",
+    "code": "MNHL-G080",
     "categoryLabel": "Panggung & Acara"
   },
   {
@@ -1549,7 +1414,7 @@ export const GALLERY_PHOTOS: readonly GalleryPhoto[] = [
     "width": 1280,
     "height": 848,
     "featured": false,
-    "code": "MNHL-G090",
+    "code": "MNHL-G081",
     "categoryLabel": "Koreografi & Formasi"
   },
   {
@@ -1564,7 +1429,7 @@ export const GALLERY_PHOTOS: readonly GalleryPhoto[] = [
     "width": 1024,
     "height": 1365,
     "featured": false,
-    "code": "MNHL-G091",
+    "code": "MNHL-G082",
     "categoryLabel": "Potret Daerah"
   },
   {
@@ -1579,7 +1444,7 @@ export const GALLERY_PHOTOS: readonly GalleryPhoto[] = [
     "width": 1280,
     "height": 960,
     "featured": false,
-    "code": "MNHL-G092",
+    "code": "MNHL-G083",
     "categoryLabel": "Forum & Kebersamaan"
   },
   {
@@ -1594,7 +1459,7 @@ export const GALLERY_PHOTOS: readonly GalleryPhoto[] = [
     "width": 1024,
     "height": 1365,
     "featured": false,
-    "code": "MNHL-G093",
+    "code": "MNHL-G084",
     "categoryLabel": "Photobooth & Mading"
   },
   {
@@ -1609,7 +1474,7 @@ export const GALLERY_PHOTOS: readonly GalleryPhoto[] = [
     "width": 1280,
     "height": 848,
     "featured": false,
-    "code": "MNHL-G094",
+    "code": "MNHL-G085",
     "categoryLabel": "Panggung & Acara"
   },
   {
@@ -1624,7 +1489,7 @@ export const GALLERY_PHOTOS: readonly GalleryPhoto[] = [
     "width": 1024,
     "height": 1365,
     "featured": false,
-    "code": "MNHL-G095",
+    "code": "MNHL-G086",
     "categoryLabel": "Potret Daerah"
   },
   {
@@ -1639,7 +1504,7 @@ export const GALLERY_PHOTOS: readonly GalleryPhoto[] = [
     "width": 1280,
     "height": 960,
     "featured": false,
-    "code": "MNHL-G096",
+    "code": "MNHL-G087",
     "categoryLabel": "Forum & Kebersamaan"
   },
   {
@@ -1654,7 +1519,7 @@ export const GALLERY_PHOTOS: readonly GalleryPhoto[] = [
     "width": 1024,
     "height": 1365,
     "featured": false,
-    "code": "MNHL-G097",
+    "code": "MNHL-G088",
     "categoryLabel": "Photobooth & Mading"
   },
   {
@@ -1669,7 +1534,7 @@ export const GALLERY_PHOTOS: readonly GalleryPhoto[] = [
     "width": 1280,
     "height": 848,
     "featured": false,
-    "code": "MNHL-G098",
+    "code": "MNHL-G089",
     "categoryLabel": "Panggung & Acara"
   },
   {
@@ -1684,7 +1549,7 @@ export const GALLERY_PHOTOS: readonly GalleryPhoto[] = [
     "width": 1280,
     "height": 960,
     "featured": false,
-    "code": "MNHL-G099",
+    "code": "MNHL-G090",
     "categoryLabel": "Forum & Kebersamaan"
   },
   {
@@ -1699,7 +1564,7 @@ export const GALLERY_PHOTOS: readonly GalleryPhoto[] = [
     "width": 1024,
     "height": 1365,
     "featured": false,
-    "code": "MNHL-G100",
+    "code": "MNHL-G091",
     "categoryLabel": "Photobooth & Mading"
   },
   {
@@ -1714,7 +1579,7 @@ export const GALLERY_PHOTOS: readonly GalleryPhoto[] = [
     "width": 1280,
     "height": 848,
     "featured": false,
-    "code": "MNHL-G101",
+    "code": "MNHL-G092",
     "categoryLabel": "Panggung & Acara"
   },
   {
@@ -1729,7 +1594,7 @@ export const GALLERY_PHOTOS: readonly GalleryPhoto[] = [
     "width": 1024,
     "height": 1365,
     "featured": true,
-    "code": "MNHL-G102",
+    "code": "MNHL-G093",
     "categoryLabel": "Forum & Kebersamaan"
   },
   {
@@ -1744,7 +1609,7 @@ export const GALLERY_PHOTOS: readonly GalleryPhoto[] = [
     "width": 1280,
     "height": 960,
     "featured": false,
-    "code": "MNHL-G103",
+    "code": "MNHL-G094",
     "categoryLabel": "Photobooth & Mading"
   },
   {
@@ -1759,7 +1624,7 @@ export const GALLERY_PHOTOS: readonly GalleryPhoto[] = [
     "width": 1280,
     "height": 848,
     "featured": false,
-    "code": "MNHL-G104",
+    "code": "MNHL-G095",
     "categoryLabel": "Panggung & Acara"
   },
   {
@@ -1774,7 +1639,7 @@ export const GALLERY_PHOTOS: readonly GalleryPhoto[] = [
     "width": 1024,
     "height": 1365,
     "featured": false,
-    "code": "MNHL-G105",
+    "code": "MNHL-G096",
     "categoryLabel": "Forum & Kebersamaan"
   },
   {
@@ -1789,7 +1654,7 @@ export const GALLERY_PHOTOS: readonly GalleryPhoto[] = [
     "width": 1024,
     "height": 1365,
     "featured": false,
-    "code": "MNHL-G106",
+    "code": "MNHL-G097",
     "categoryLabel": "Photobooth & Mading"
   },
   {
@@ -1804,7 +1669,7 @@ export const GALLERY_PHOTOS: readonly GalleryPhoto[] = [
     "width": 1280,
     "height": 848,
     "featured": false,
-    "code": "MNHL-G107",
+    "code": "MNHL-G098",
     "categoryLabel": "Panggung & Acara"
   },
   {
@@ -1819,23 +1684,8 @@ export const GALLERY_PHOTOS: readonly GalleryPhoto[] = [
     "width": 1024,
     "height": 1365,
     "featured": false,
-    "code": "MNHL-G108",
+    "code": "MNHL-G099",
     "categoryLabel": "Forum & Kebersamaan"
-  },
-  {
-    "id": "pb-3726-21",
-    "title": "Photobooth Manaahel 3726 · 20",
-    "category": "potret",
-    "period": "Semester 2 · 2026",
-    "location": "Studio Photobooth 3726",
-    "caption": "Ekspresi persahabatan kawan-kawan Angkatan 37 di bilik foto kenangan perpisahan.",
-    "src": "/media/galeri/pb-3726-21-1280.webp",
-    "srcThumb": "/media/galeri/pb-3726-21-480.webp",
-    "width": 1024,
-    "height": 1365,
-    "featured": false,
-    "code": "MNHL-G109",
-    "categoryLabel": "Photobooth & Mading"
   },
   {
     "id": "halal-bihalal-06",
@@ -1849,7 +1699,7 @@ export const GALLERY_PHOTOS: readonly GalleryPhoto[] = [
     "width": 1280,
     "height": 960,
     "featured": false,
-    "code": "MNHL-G110",
+    "code": "MNHL-G100",
     "categoryLabel": "Forum & Kebersamaan"
   },
   {
@@ -1864,7 +1714,7 @@ export const GALLERY_PHOTOS: readonly GalleryPhoto[] = [
     "width": 1280,
     "height": 960,
     "featured": false,
-    "code": "MNHL-G111",
+    "code": "MNHL-G101",
     "categoryLabel": "Photobooth & Mading"
   },
   {
@@ -1879,7 +1729,7 @@ export const GALLERY_PHOTOS: readonly GalleryPhoto[] = [
     "width": 1280,
     "height": 960,
     "featured": false,
-    "code": "MNHL-G112",
+    "code": "MNHL-G102",
     "categoryLabel": "Forum & Kebersamaan"
   },
   {
@@ -1894,7 +1744,7 @@ export const GALLERY_PHOTOS: readonly GalleryPhoto[] = [
     "width": 1280,
     "height": 848,
     "featured": false,
-    "code": "MNHL-G113",
+    "code": "MNHL-G103",
     "categoryLabel": "Photobooth & Mading"
   },
   {
@@ -1909,7 +1759,7 @@ export const GALLERY_PHOTOS: readonly GalleryPhoto[] = [
     "width": 1280,
     "height": 960,
     "featured": false,
-    "code": "MNHL-G114",
+    "code": "MNHL-G104",
     "categoryLabel": "Forum & Kebersamaan"
   },
   {
@@ -1924,7 +1774,7 @@ export const GALLERY_PHOTOS: readonly GalleryPhoto[] = [
     "width": 1024,
     "height": 1546,
     "featured": false,
-    "code": "MNHL-G115",
+    "code": "MNHL-G105",
     "categoryLabel": "Photobooth & Mading"
   },
   {
@@ -1939,7 +1789,7 @@ export const GALLERY_PHOTOS: readonly GalleryPhoto[] = [
     "width": 1280,
     "height": 960,
     "featured": false,
-    "code": "MNHL-G116",
+    "code": "MNHL-G106",
     "categoryLabel": "Forum & Kebersamaan"
   },
   {
@@ -1954,7 +1804,7 @@ export const GALLERY_PHOTOS: readonly GalleryPhoto[] = [
     "width": 1024,
     "height": 1546,
     "featured": false,
-    "code": "MNHL-G117",
+    "code": "MNHL-G107",
     "categoryLabel": "Photobooth & Mading"
   },
   {
@@ -1969,7 +1819,7 @@ export const GALLERY_PHOTOS: readonly GalleryPhoto[] = [
     "width": 1280,
     "height": 960,
     "featured": false,
-    "code": "MNHL-G118",
+    "code": "MNHL-G108",
     "categoryLabel": "Forum & Kebersamaan"
   },
   {
@@ -1984,7 +1834,7 @@ export const GALLERY_PHOTOS: readonly GalleryPhoto[] = [
     "width": 1280,
     "height": 848,
     "featured": false,
-    "code": "MNHL-G119",
+    "code": "MNHL-G109",
     "categoryLabel": "Photobooth & Mading"
   },
   {
@@ -1999,7 +1849,7 @@ export const GALLERY_PHOTOS: readonly GalleryPhoto[] = [
     "width": 1024,
     "height": 1365,
     "featured": false,
-    "code": "MNHL-G120",
+    "code": "MNHL-G110",
     "categoryLabel": "Forum & Kebersamaan"
   },
   {
@@ -2014,7 +1864,7 @@ export const GALLERY_PHOTOS: readonly GalleryPhoto[] = [
     "width": 1024,
     "height": 1546,
     "featured": false,
-    "code": "MNHL-G121",
+    "code": "MNHL-G111",
     "categoryLabel": "Photobooth & Mading"
   },
   {
@@ -2029,7 +1879,7 @@ export const GALLERY_PHOTOS: readonly GalleryPhoto[] = [
     "width": 1280,
     "height": 960,
     "featured": false,
-    "code": "MNHL-G122",
+    "code": "MNHL-G112",
     "categoryLabel": "Forum & Kebersamaan"
   },
   {
@@ -2044,7 +1894,7 @@ export const GALLERY_PHOTOS: readonly GalleryPhoto[] = [
     "width": 1280,
     "height": 848,
     "featured": false,
-    "code": "MNHL-G123",
+    "code": "MNHL-G113",
     "categoryLabel": "Photobooth & Mading"
   },
   {
@@ -2059,7 +1909,7 @@ export const GALLERY_PHOTOS: readonly GalleryPhoto[] = [
     "width": 1280,
     "height": 960,
     "featured": false,
-    "code": "MNHL-G124",
+    "code": "MNHL-G114",
     "categoryLabel": "Forum & Kebersamaan"
   },
   {
@@ -2074,7 +1924,7 @@ export const GALLERY_PHOTOS: readonly GalleryPhoto[] = [
     "width": 1024,
     "height": 1546,
     "featured": false,
-    "code": "MNHL-G125",
+    "code": "MNHL-G115",
     "categoryLabel": "Photobooth & Mading"
   },
   {
@@ -2089,7 +1939,7 @@ export const GALLERY_PHOTOS: readonly GalleryPhoto[] = [
     "width": 1280,
     "height": 960,
     "featured": false,
-    "code": "MNHL-G126",
+    "code": "MNHL-G116",
     "categoryLabel": "Forum & Kebersamaan"
   },
   {
@@ -2104,7 +1954,7 @@ export const GALLERY_PHOTOS: readonly GalleryPhoto[] = [
     "width": 1280,
     "height": 960,
     "featured": false,
-    "code": "MNHL-G127",
+    "code": "MNHL-G117",
     "categoryLabel": "Forum & Kebersamaan"
   },
   {
@@ -2119,7 +1969,7 @@ export const GALLERY_PHOTOS: readonly GalleryPhoto[] = [
     "width": 1280,
     "height": 848,
     "featured": false,
-    "code": "MNHL-G128",
+    "code": "MNHL-G118",
     "categoryLabel": "Forum & Kebersamaan"
   },
   {
@@ -2134,7 +1984,7 @@ export const GALLERY_PHOTOS: readonly GalleryPhoto[] = [
     "width": 1280,
     "height": 960,
     "featured": false,
-    "code": "MNHL-G129",
+    "code": "MNHL-G119",
     "categoryLabel": "Forum & Kebersamaan"
   },
   {
@@ -2149,7 +1999,7 @@ export const GALLERY_PHOTOS: readonly GalleryPhoto[] = [
     "width": 1280,
     "height": 848,
     "featured": false,
-    "code": "MNHL-G130",
+    "code": "MNHL-G120",
     "categoryLabel": "Forum & Kebersamaan"
   },
   {
@@ -2164,7 +2014,7 @@ export const GALLERY_PHOTOS: readonly GalleryPhoto[] = [
     "width": 1280,
     "height": 960,
     "featured": false,
-    "code": "MNHL-G131",
+    "code": "MNHL-G121",
     "categoryLabel": "Forum & Kebersamaan"
   },
   {
@@ -2179,7 +2029,7 @@ export const GALLERY_PHOTOS: readonly GalleryPhoto[] = [
     "width": 1280,
     "height": 960,
     "featured": false,
-    "code": "MNHL-G132",
+    "code": "MNHL-G122",
     "categoryLabel": "Forum & Kebersamaan"
   },
   {
@@ -2194,7 +2044,7 @@ export const GALLERY_PHOTOS: readonly GalleryPhoto[] = [
     "width": 1280,
     "height": 960,
     "featured": false,
-    "code": "MNHL-G133",
+    "code": "MNHL-G123",
     "categoryLabel": "Forum & Kebersamaan"
   },
   {
@@ -2209,7 +2059,7 @@ export const GALLERY_PHOTOS: readonly GalleryPhoto[] = [
     "width": 1280,
     "height": 848,
     "featured": false,
-    "code": "MNHL-G134",
+    "code": "MNHL-G124",
     "categoryLabel": "Forum & Kebersamaan"
   },
   {
@@ -2224,7 +2074,7 @@ export const GALLERY_PHOTOS: readonly GalleryPhoto[] = [
     "width": 1024,
     "height": 1820,
     "featured": false,
-    "code": "MNHL-G135",
+    "code": "MNHL-G125",
     "categoryLabel": "Forum & Kebersamaan"
   },
   {
@@ -2239,7 +2089,7 @@ export const GALLERY_PHOTOS: readonly GalleryPhoto[] = [
     "width": 1024,
     "height": 1365,
     "featured": false,
-    "code": "MNHL-G136",
+    "code": "MNHL-G126",
     "categoryLabel": "Forum & Kebersamaan"
   },
   {
@@ -2254,7 +2104,7 @@ export const GALLERY_PHOTOS: readonly GalleryPhoto[] = [
     "width": 1024,
     "height": 1365,
     "featured": false,
-    "code": "MNHL-G137",
+    "code": "MNHL-G127",
     "categoryLabel": "Forum & Kebersamaan"
   },
   {
@@ -2269,7 +2119,7 @@ export const GALLERY_PHOTOS: readonly GalleryPhoto[] = [
     "width": 1280,
     "height": 960,
     "featured": false,
-    "code": "MNHL-G138",
+    "code": "MNHL-G128",
     "categoryLabel": "Forum & Kebersamaan"
   },
   {
@@ -2284,7 +2134,7 @@ export const GALLERY_PHOTOS: readonly GalleryPhoto[] = [
     "width": 1280,
     "height": 960,
     "featured": false,
-    "code": "MNHL-G139",
+    "code": "MNHL-G129",
     "categoryLabel": "Forum & Kebersamaan"
   },
   {
@@ -2299,7 +2149,7 @@ export const GALLERY_PHOTOS: readonly GalleryPhoto[] = [
     "width": 1280,
     "height": 960,
     "featured": false,
-    "code": "MNHL-G140",
+    "code": "MNHL-G130",
     "categoryLabel": "Forum & Kebersamaan"
   },
   {
@@ -2314,7 +2164,7 @@ export const GALLERY_PHOTOS: readonly GalleryPhoto[] = [
     "width": 1280,
     "height": 960,
     "featured": false,
-    "code": "MNHL-G141",
+    "code": "MNHL-G131",
     "categoryLabel": "Forum & Kebersamaan"
   },
   {
@@ -2329,7 +2179,7 @@ export const GALLERY_PHOTOS: readonly GalleryPhoto[] = [
     "width": 1024,
     "height": 1365,
     "featured": false,
-    "code": "MNHL-G142",
+    "code": "MNHL-G132",
     "categoryLabel": "Forum & Kebersamaan"
   },
   {
@@ -2344,7 +2194,7 @@ export const GALLERY_PHOTOS: readonly GalleryPhoto[] = [
     "width": 1280,
     "height": 848,
     "featured": false,
-    "code": "MNHL-G143",
+    "code": "MNHL-G133",
     "categoryLabel": "Forum & Kebersamaan"
   },
   {
@@ -2359,7 +2209,7 @@ export const GALLERY_PHOTOS: readonly GalleryPhoto[] = [
     "width": 1280,
     "height": 848,
     "featured": false,
-    "code": "MNHL-G144",
+    "code": "MNHL-G134",
     "categoryLabel": "Forum & Kebersamaan"
   },
   {
@@ -2374,7 +2224,7 @@ export const GALLERY_PHOTOS: readonly GalleryPhoto[] = [
     "width": 1280,
     "height": 848,
     "featured": false,
-    "code": "MNHL-G145",
+    "code": "MNHL-G135",
     "categoryLabel": "Forum & Kebersamaan"
   },
   {
@@ -2389,7 +2239,7 @@ export const GALLERY_PHOTOS: readonly GalleryPhoto[] = [
     "width": 1280,
     "height": 960,
     "featured": true,
-    "code": "MNHL-G146",
+    "code": "MNHL-G136",
     "categoryLabel": "Forum & Kebersamaan"
   },
   {
@@ -2404,7 +2254,7 @@ export const GALLERY_PHOTOS: readonly GalleryPhoto[] = [
     "width": 1024,
     "height": 1365,
     "featured": false,
-    "code": "MNHL-G147",
+    "code": "MNHL-G137",
     "categoryLabel": "Forum & Kebersamaan"
   },
   {
@@ -2419,7 +2269,7 @@ export const GALLERY_PHOTOS: readonly GalleryPhoto[] = [
     "width": 1280,
     "height": 960,
     "featured": false,
-    "code": "MNHL-G148",
+    "code": "MNHL-G138",
     "categoryLabel": "Forum & Kebersamaan"
   },
   {
@@ -2434,7 +2284,7 @@ export const GALLERY_PHOTOS: readonly GalleryPhoto[] = [
     "width": 1024,
     "height": 1365,
     "featured": false,
-    "code": "MNHL-G149",
+    "code": "MNHL-G139",
     "categoryLabel": "Forum & Kebersamaan"
   },
   {
@@ -2449,7 +2299,7 @@ export const GALLERY_PHOTOS: readonly GalleryPhoto[] = [
     "width": 1280,
     "height": 960,
     "featured": false,
-    "code": "MNHL-G150",
+    "code": "MNHL-G140",
     "categoryLabel": "Forum & Kebersamaan"
   },
   {
@@ -2464,7 +2314,7 @@ export const GALLERY_PHOTOS: readonly GalleryPhoto[] = [
     "width": 1024,
     "height": 1365,
     "featured": false,
-    "code": "MNHL-G151",
+    "code": "MNHL-G141",
     "categoryLabel": "Forum & Kebersamaan"
   }
 ];

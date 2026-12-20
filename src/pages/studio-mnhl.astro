@@ -107,6 +107,10 @@ import { academy } from '../data/academy';
             <span class="studio-stat__label tabular">ANGGOTA</span>
             <strong class="studio-stat__val tabular" data-stat-members>{MEMBERS.length}</strong>
           </div>
+          <div class="studio-stat">
+            <span class="studio-stat__label tabular">TERDATA</span>
+            <strong class="studio-stat__val tabular" data-stat-pendataan>0</strong>
+          </div>
         </div>
 
         {/* Workspace Navigation Tabs */}
@@ -173,6 +177,15 @@ import { academy } from '../data/academy';
             data-studio-tab="members"
           >
             203 Nama
+          </button>
+          <button
+            type="button"
+            role="tab"
+            class="studio-tab"
+            aria-selected="false"
+            data-studio-tab="pendataan"
+          >
+            Pendataan
           </button>
         </div>
 
@@ -358,7 +371,7 @@ import { academy } from '../data/academy';
             </form>
 
             <div class="studio-card">
-              <h3 class="studio-subhead">Unggahan Dinamis & Edit 151 Foto Galeri</h3>
+              <h3 class="studio-subhead">Unggahan Dinamis &amp; Edit Foto Galeri</h3>
               <label class="studio-field studio-search-inline">
                 <span class="sr-only">Cari foto galeri</span>
                 <input type="search" placeholder="Cari foto (kode / judul / lokasi)..." data-galeri-admin-search />
@@ -524,6 +537,38 @@ import { academy } from '../data/academy';
               </label>
               <div class="studio-list studio-list--scroll" data-member-list></div>
             </div>
+          </div>
+        </section>
+
+        {/* TAB 08: PENDATAAN ULANG ANGGOTA */}
+        <section class="studio-panel" data-studio-panel="pendataan" hidden>
+          <div class="studio-panel__head">
+            <div>
+              <h2 class="studio-panel__title">Hasil Pendataan Ulang Anggota</h2>
+              <p class="studio-panel__desc" data-pendataan-meta>
+                Data privat dari halaman /pendataan. Unduh CSV untuk dibuka langsung di Excel atau Google Sheets.
+              </p>
+            </div>
+            <div class="studio-item__actions">
+              <button type="button" class="studio-btn studio-btn--gold" data-export-csv="latest">
+                Unduh CSV Terbaru per Nama
+              </button>
+              <button type="button" class="studio-btn studio-btn--ghost" data-export-csv="all">
+                CSV Semua Kiriman
+              </button>
+            </div>
+          </div>
+
+          <div class="studio-card">
+            <label class="studio-field studio-search-inline">
+              <span class="sr-only">Cari data anggota</span>
+              <input
+                type="search"
+                placeholder="Cari nama, asal, domisili, atau kesibukan..."
+                data-pendataan-admin-search
+              />
+            </label>
+            <div class="studio-list studio-list--scroll" data-pendataan-list></div>
           </div>
         </section>
       </div>

@@ -5,16 +5,11 @@ import { startScroll, stopScroll } from './scroll';
 
 let marketAbort: AbortController | null = null;
 
-function formatIdr(amount: number): string {
-  return `Rp ${amount.toLocaleString('id-ID')}`;
-}
-
 /**
- * Interactive engine for /market:
+ * Interactive engine for /market (Arsip Konsep 3726):
  * - Category filter pills
- * - In-card colorway swatch switcher (Kicklab pattern)
- * - Slide-out Lookbook Drawer with live Thermal Receipt Monospace (Trylook + Fitslip)
- * - Pre-filled WhatsApp order link + one-click Copy Receipt
+ * - In-card colorway swatch switcher (preview Putih Kertas <-> Hitam Obsidian)
+ * - Slide-out Concept Detail Drawer (read-only concept view; zero prices or ordering CTAs)
  */
 export function initMarket(): void {
   const root = document.querySelector<HTMLElement>('[data-market-root]');
@@ -38,23 +33,15 @@ export function initMarket(): void {
   const dCode = drawer?.querySelector<HTMLElement>('[data-drawer-code]');
   const dBadge = drawer?.querySelector<HTMLElement>('[data-drawer-badge]');
   const dTitle = drawer?.querySelector<HTMLElement>('[data-drawer-title]');
-  const dPrice = drawer?.querySelector<HTMLElement>('[data-drawer-price]');
+  const dStatus = drawer?.querySelector<HTMLElement>('[data-drawer-status]');
   const dDesc = drawer?.querySelector<HTMLElement>('[data-drawer-desc]');
   const dSpecs = drawer?.querySelector<HTMLElement>('[data-drawer-specs]');
   const dColorsWrap = drawer?.querySelector<HTMLElement>('[data-drawer-colors-wrap]');
   const dColors = drawer?.querySelector<HTMLElement>('[data-drawer-colors]');
   const dSizes = drawer?.querySelector<HTMLElement>('[data-drawer-sizes]');
-  const dQtyVal = drawer?.querySelector<HTMLElement>('[data-qty-val]');
-  const dQtyDec = drawer?.querySelector<HTMLButtonElement>('[data-qty-dec]');
-  const dQtyInc = drawer?.querySelector<HTMLButtonElement>('[data-qty-inc]');
-  const dReceipt = drawer?.querySelector<HTMLElement>('[data-thermal-receipt]');
-  const dWaLink = drawer?.querySelector<HTMLAnchorElement>('[data-order-wa]');
-  const dCopyBtn = drawer?.querySelector<HTMLButtonElement>('[data-order-copy]');
 
   let currentProduct: MarketProduct = MARKET_PRODUCTS[0];
   let selectedColorIdx = 0;
-  let selectedSize = currentProduct.sizes[0];
-  let qty = 1;
 
   // 1. Category Filter
   filterBtns.forEach((btn) => {
@@ -80,7 +67,7 @@ export function initMarket(): void {
     );
   });
 
-  // 2. Card-level Colorway Swatch Switcher (e.g. Boxy Tee White <-> Black right on lookbook!)
+  // 2. Card-level Colorway Swatch Switcher
   cards.forEach((card) => {
     const slug = card.dataset.slug || '';
     const product = MARKET_PRODUCTS.find((p) => p.slug === slug);
@@ -97,6 +84,7 @@ export function initMarket(): void {
           if (!cw || !cardImg) return;
           cardImg.src = cw.image;
           cardImg.srcset = `${cw.imageMobile} 720w, ${cw.image} 1200w`;
+          cardImg.alt = `${product.title} · ${cw.label}`;
           card.dataset.activeColor = String(idx);
           swatches.forEach((s, i) => {
             s.classList.toggle('is-active', i === idx);
@@ -108,42 +96,7 @@ export function initMarket(): void {
     });
   });
 
-  // 3. Build Monospace Thermal Receipt & WhatsApp URL
-  const buildReceiptText = () => {
-    const cw = currentProduct.colorways[selectedColorIdx] ?? currentProduct.colorways[0];
-    const total = currentProduct.price * qty;
-    return [
-      'MANAAHEL MARKET · 3726',
-      '------------------------------',
-      `KODE    : ${currentProduct.code}`,
-      `PRODUK  : ${currentProduct.title}`,
-      `VARIAN  : ${cw.label}`,
-      `UKURAN  : ${selectedSize}`,
-      `JUMLAH  : ${qty} pcs`,
-      '------------------------------',
-      `ESTIMASI: ${formatIdr(total)}`,
-    ].join('\n');
-  };
-
-  const syncReceipt = () => {
-    const cw = currentProduct.colorways[selectedColorIdx] ?? currentProduct.colorways[0];
-    const total = currentProduct.price * qty;
-    if (dQtyVal) dQtyVal.textContent = String(qty);
-    if (dReceipt) dReceipt.textContent = buildReceiptText();
-
-    if (dWaLink) {
-      const msg =
-        `${currentProduct.waPrompt}\n\n` +
-        `Kode: ${currentProduct.code}\n` +
-        `Varian: ${cw.label}\n` +
-        `Ukuran/Paket: ${selectedSize}\n` +
-        `Jumlah: ${qty}\n` +
-        `Estimasi Total: ${formatIdr(total)}\n\n` +
-        `Mohon info ketersediaan & pembayaran ya.`;
-      dWaLink.href = `https://api.whatsapp.com/send?text=${encodeURIComponent(msg)}`;
-    }
-  };
-
+  // 3. Render Concept Detail Drawer
   const renderDrawer = () => {
     const cw = currentProduct.colorways[selectedColorIdx] ?? currentProduct.colorways[0];
     if (dImg) {
@@ -154,7 +107,7 @@ export function initMarket(): void {
     if (dCode) dCode.textContent = currentProduct.code;
     if (dBadge) dBadge.textContent = currentProduct.badge;
     if (dTitle) dTitle.textContent = currentProduct.title;
-    if (dPrice) dPrice.textContent = currentProduct.priceLabel;
+    if (dStatus) dStatus.textContent = currentProduct.statusLabel;
     if (dDesc) dDesc.textContent = currentProduct.description;
 
     if (dSpecs) {
@@ -180,19 +133,12 @@ export function initMarket(): void {
     if (dSizes) {
       dSizes.innerHTML = '';
       currentProduct.sizes.forEach((sz) => {
-        const btn = document.createElement('button');
-        btn.type = 'button';
-        btn.className = `variant-pill${sz === selectedSize ? ' is-active' : ''}`;
-        btn.textContent = sz;
-        btn.addEventListener('click', () => {
-          selectedSize = sz;
-          renderDrawer();
-        });
-        dSizes.appendChild(btn);
+        const pill = document.createElement('span');
+        pill.className = 'variant-pill variant-pill--static';
+        pill.textContent = sz;
+        dSizes.appendChild(pill);
       });
     }
-
-    syncReceipt();
   };
 
   let lastTrigger: HTMLElement | null = null;
@@ -202,8 +148,6 @@ export function initMarket(): void {
     lastTrigger = trigger ?? (document.activeElement as HTMLElement | null);
     currentProduct = product;
     selectedColorIdx = colorIdx;
-    selectedSize = product.sizes[0];
-    qty = 1;
     renderDrawer();
     if (dContent) dContent.scrollTop = 0;
     drawer.inert = false;
@@ -224,7 +168,6 @@ export function initMarket(): void {
     lastTrigger?.focus({ preventScroll: true });
   };
 
-  // Trigger drawer from Lookbook cards & buttons
   root.querySelectorAll<HTMLElement>('[data-open-product]').forEach((el) => {
     el.addEventListener(
       'click',
@@ -246,45 +189,6 @@ export function initMarket(): void {
     'keydown',
     (e) => {
       if (e.key === 'Escape' && drawer?.classList.contains('is-open')) closeDrawer();
-    },
-    { signal }
-  );
-
-  dQtyDec?.addEventListener(
-    'click',
-    () => {
-      if (qty > 1) {
-        qty -= 1;
-        syncReceipt();
-      }
-    },
-    { signal }
-  );
-
-  dQtyInc?.addEventListener(
-    'click',
-    () => {
-      if (qty < 20) {
-        qty += 1;
-        syncReceipt();
-      }
-    },
-    { signal }
-  );
-
-  dCopyBtn?.addEventListener(
-    'click',
-    async () => {
-      try {
-        await navigator.clipboard.writeText(buildReceiptText());
-        const prev = dCopyBtn.textContent;
-        dCopyBtn.textContent = 'Struk tersalin ✓';
-        window.setTimeout(() => {
-          dCopyBtn.textContent = prev || 'Salin struk';
-        }, 1800);
-      } catch {
-        dCopyBtn.textContent = 'Gagal menyalin';
-      }
     },
     { signal }
   );

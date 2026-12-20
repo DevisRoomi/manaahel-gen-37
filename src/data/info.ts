@@ -90,12 +90,12 @@ export const FAQS = [
     a: 'Server Cloud It (Nextcloud 256 GB) dikelola secara mandiri sehingga sewaktu-waktu dapat mengalami maintenance atau gangguan sementara. Karena itu, foto-foto pilihan utama di website ini disimpan terpisah di CDN statis agar tidak pernah pecah, sementara Google Drive MNHL Generation disiapkan sebagai tautan mirror yang lebih stabil.',
   },
   {
-    q: 'Bagaimana cara memesan merchandise di Manaahel Market?',
-    a: 'Buka halaman Market, pilih produk yang diinginkan (Kaos Boxy, Tumbler MTS 37, atau Paket Stiker + Ganci), tentukan ukuran/varian, lalu klik tombol Pesan via WhatsApp atau salin ringkasan struk pesanan untuk dikirim ke admin angkatan.',
+    q: 'Apakah merchandise di Manaahel Market sudah bisa dipesan?',
+    a: 'Belum. Halaman Manaahel Market saat ini masih berupa Arsip Konsep 3726 yang menampilkan contoh desain merchandise angkatan (Kaos Boxy, Tumbler MTS 37, dan Paket Stiker + Ganci). Harga resmi dan jadwal pemesanan belum ditetapkan.',
   },
   {
     q: 'Apakah teman-teman Manaahel bisa mengunggah karya sendiri secara gratis?',
-    a: 'Bisa. Di halaman Karya (hadir penuh di Fase 3), setiap anggota Manaahel bisa mengirimkan karya desain, foto, tulisan, video, kaligrafi, atau proyek teknologi secara gratis. Kiriman akan ditinjau singkat oleh admin sebelum tayang agar halaman tetap rapi.',
+    a: 'Bisa. Di halaman Karya, setiap anggota Manaahel bisa langsung mengunggah buku/PDF, video tutorial YouTube, desain, foto, tulisan, audio kajian, kaligrafi, template, atau proyek teknologi secara gratis tanpa perlu login. Admin berhak menghapus kiriman yang melanggar adab atau ketentuan.',
   },
   {
     q: 'Bagaimana cara bergabung dengan Bimbingan Baca Kitab di Manaahel Academy?',

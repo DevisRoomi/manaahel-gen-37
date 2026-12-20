@@ -34,6 +34,82 @@ interface AdminKaryaRow {
   localOnly?: boolean;
 }
 
+interface AdminPendataanRow {
+  id: string;
+  member_name: string;
+  member_key: string;
+  asal_daerah: string;
+  domisili_sekarang?: string | null;
+  kesibukan_kategori: string;
+  kesibukan_detail: string;
+  kontak_wa?: string | null;
+  sosmed?: string | null;
+  catatan?: string | null;
+  created_at?: string;
+}
+
+const KESIBUKAN_ADMIN_LABELS: Record<string, string> = {
+  kuliah: 'Kuliah / Studi Lanjut',
+  pondok: 'Khidmah / Mengajar / Pondok',
+  kerja: 'Bekerja',
+  usaha: 'Wirausaha / Freelance',
+  gap_year: 'Persiapan / Gap Year',
+  lainnya: 'Lainnya',
+};
+
+function csvCell(value: unknown): string {
+  let s = String(value ?? '').replace(/\r?\n/g, ' ');
+  // Neutralize spreadsheet formula injection (Excel / Google Sheets)
+  if (/^[=+\-@\t\r]/.test(s)) {
+    s = `'${s}`;
+  }
+  return `"${s.replace(/"/g, '""')}"`;
+}
+
+function downloadPendataanCsv(rows: AdminPendataanRow[], filename: string): void {
+  const headers = [
+    'Nama Lengkap',
+    'Asal Daerah',
+    'Domisili Sekarang',
+    'Kategori Kesibukan',
+    'Detail Kesibukan',
+    'No. WhatsApp',
+    'Instagram / LinkedIn',
+    'Catatan',
+    'Waktu Kirim (UTC)',
+  ];
+  const lines = [
+    headers.map(csvCell).join(','),
+    ...rows.map((r) =>
+      [
+        r.member_name,
+        r.asal_daerah,
+        r.domisili_sekarang || '',
+        KESIBUKAN_ADMIN_LABELS[r.kesibukan_kategori] || r.kesibukan_kategori,
+        r.kesibukan_detail,
+        r.kontak_wa || '',
+        r.sosmed || '',
+        r.catatan || '',
+        r.created_at || '',
+      ]
+        .map(csvCell)
+        .join(',')
+    ),
+  ];
+  // UTF-8 BOM ensures Excel opens Indonesian/Arabic text cleanly
+  const blob = new Blob([`\uFEFF${lines.join('\r\n')}`], {
+    type: 'text/csv;charset=utf-8;',
+  });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
 function escapeHtml(text: string): string {
   return String(text || '')
     .replace(/&/g, '&amp;')
@@ -80,6 +156,7 @@ export function initAdmin(): void {
   const statMarket = root.querySelector<HTMLElement>('[data-stat-market]');
   const statGaleri = root.querySelector<HTMLElement>('[data-stat-galeri]');
   const statMembers = root.querySelector<HTMLElement>('[data-stat-members]');
+  const statPendataan = root.querySelector<HTMLElement>('[data-stat-pendataan]');
 
   const karyaListEl = root.querySelector<HTMLElement>('[data-karya-list]');
   const infoListEl = root.querySelector<HTMLElement>('[data-info-list]');
@@ -90,6 +167,11 @@ export function initAdmin(): void {
   const memberListEl = root.querySelector<HTMLElement>('[data-member-list]');
   const memberCountEl = root.querySelector<HTMLElement>('[data-member-count]');
   const memberSearchInput = root.querySelector<HTMLInputElement>('[data-member-search]');
+  const pendataanListEl = root.querySelector<HTMLElement>('[data-pendataan-list]');
+  const pendataanMetaEl = root.querySelector<HTMLElement>('[data-pendataan-meta]');
+  const pendataanSearchInput = root.querySelector<HTMLInputElement>('[data-pendataan-admin-search]');
+
+  let pendataanRows: AdminPendataanRow[] = [];
 
   const infoForm = root.querySelector<HTMLFormElement>('[data-info-form]');
   const marketForm = root.querySelector<HTMLFormElement>('[data-market-form]');
@@ -215,6 +297,7 @@ export function initAdmin(): void {
               <p class="studio-item__summary">${escapeHtml(item.summary)}</p>
             </div>
             <div class="studio-item__actions">
+              <a href="/karya/?edit=${encodeURIComponent(item.id)}&admin=1" class="studio-btn studio-btn--sm studio-btn--ghost">Edit</a>
               ${
                 item.status !== 'approved'
                   ? `<button type="button" class="studio-btn studio-btn--sm studio-btn--gold" data-karya-act="approved" data-id="${escapeHtml(item.id)}">Setujui</button>`
@@ -343,7 +426,7 @@ export function initAdmin(): void {
           <div class="studio-item__meta tabular">
             <span>${escapeHtml(it.code)}</span>
             <span>·</span>
-            <span>${escapeHtml(it.priceLabel)}</span>
+            <span>${escapeHtml(it.statusLabel)}</span>
             <span class="studio-status ${isHidden ? 'is-rejected' : 'is-approved'}">${isHidden ? 'disembunyikan' : 'bawaan'}</span>
           </div>
           <h4 class="studio-item__title">${escapeHtml(it.title)}</h4>
@@ -507,6 +590,82 @@ export function initAdmin(): void {
       .join('');
   };
 
+  const getLatestPendataan = (rows: AdminPendataanRow[]): AdminPendataanRow[] => {
+    const seen = new Set<string>();
+    const out: AdminPendataanRow[] = [];
+    // Rows are ordered created_at DESC so first encounter per member_key is the newest entry
+    for (const r of rows) {
+      const k = r.member_key || r.member_name.toLowerCase().replace(/[^a-z0-9]/g, '');
+      if (seen.has(k)) continue;
+      seen.add(k);
+      out.push(r);
+    }
+    return out;
+  };
+
+  const renderPendataan = () => {
+    const uniqueCount = getLatestPendataan(pendataanRows).length;
+    if (statPendataan) statPendataan.textContent = String(uniqueCount);
+    if (pendataanMetaEl) {
+      pendataanMetaEl.textContent = `${uniqueCount} / ${MEMBERS.length} anggota unik terdata (${pendataanRows.length} total kiriman). Hanya terlihat oleh admin.`;
+    }
+    if (!pendataanListEl) return;
+
+    const q = (pendataanSearchInput?.value || '').trim().toLowerCase();
+    const filtered = pendataanRows.filter((r) => {
+      if (!q) return true;
+      return [
+        r.member_name,
+        r.asal_daerah,
+        r.domisili_sekarang || '',
+        r.kesibukan_detail,
+        KESIBUKAN_ADMIN_LABELS[r.kesibukan_kategori] || r.kesibukan_kategori,
+        r.sosmed || '',
+      ]
+        .join(' ')
+        .toLowerCase()
+        .includes(q);
+    });
+
+    if (!filtered.length) {
+      pendataanListEl.innerHTML = `<p class="studio-empty">${
+        pendataanRows.length
+          ? 'Tidak ada hasil yang cocok dengan pencarian.'
+          : 'Belum ada kiriman pendataan. Bagikan tautan https://manaahel.my.id/pendataan ke grup angkatan.'
+      }</p>`;
+      return;
+    }
+
+    pendataanListEl.innerHTML = filtered
+      .map((r) => {
+        const kat = KESIBUKAN_ADMIN_LABELS[r.kesibukan_kategori] || r.kesibukan_kategori;
+        const when = r.created_at ? r.created_at.slice(0, 16).replace('T', ' ') : '';
+        const place =
+          r.domisili_sekarang && r.domisili_sekarang !== r.asal_daerah
+            ? `Asal ${r.asal_daerah} · Kini ${r.domisili_sekarang}`
+            : `Asal ${r.asal_daerah}`;
+        const contactParts = [r.kontak_wa, r.sosmed].filter(Boolean).join(' · ');
+        return `
+          <article class="studio-item">
+            <div class="studio-item__main">
+              <div class="studio-item__meta tabular">
+                <span class="studio-status is-approved">${escapeHtml(kat)}</span>
+                ${when ? `<span>${escapeHtml(when)} UTC</span>` : ''}
+              </div>
+              <h3 class="studio-item__title">${escapeHtml(r.member_name)}</h3>
+              <p class="studio-item__author">${escapeHtml(place)}</p>
+              <p class="studio-item__summary">${escapeHtml(r.kesibukan_detail)}</p>
+              ${contactParts ? `<p class="studio-item__summary tabular">${escapeHtml(contactParts)}</p>` : ''}
+              ${r.catatan ? `<p class="studio-item__summary"><em>“${escapeHtml(r.catatan)}”</em></p>` : ''}
+            </div>
+            <div class="studio-item__actions">
+              <button type="button" class="studio-btn studio-btn--sm studio-btn--danger" data-pendataan-del="${escapeHtml(r.id)}">Hapus</button>
+            </div>
+          </article>`;
+      })
+      .join('');
+  };
+
   const loadAll = async () => {
     if (mode === 'local') {
       cmsSettings = readLocalJson<CmsSettingsBundle>(LOCAL_KEYS.cms, {});
@@ -519,37 +678,43 @@ export function initAdmin(): void {
       renderInfo(readLocalJson<Array<Record<string, unknown>>>(LOCAL_KEYS.info, []));
       renderMarket(readLocalJson<Array<Record<string, unknown>>>(LOCAL_KEYS.market, []));
       renderGaleri(readLocalJson<Array<Record<string, unknown>>>(LOCAL_KEYS.gallery, []));
+      pendataanRows = readLocalJson<AdminPendataanRow[]>(LOCAL_KEYS.pendataanLocal, []);
       hydrateFormsFromSettings();
       renderMembers();
+      renderPendataan();
       return;
     }
 
     try {
-      const [kRes, iRes, mRes, gRes, sRes] = await Promise.all([
+      const [kRes, iRes, mRes, gRes, sRes, pRes] = await Promise.all([
         fetch('/api/admin/karya'),
         fetch('/api/admin/info'),
         fetch('/api/admin/market'),
         fetch('/api/admin/gallery'),
         fetch('/api/admin/settings'),
+        fetch('/api/admin/pendataan'),
       ]);
       if (kRes.status === 401) {
         enterGate();
         return;
       }
-      const [kData, iData, mData, gData, sData] = await Promise.all([
+      const [kData, iData, mData, gData, sData, pData] = await Promise.all([
         kRes.json(),
         iRes.json(),
         mRes.json(),
         gRes.json(),
         sRes.ok ? sRes.json() : Promise.resolve({ settings: {} }),
+        pRes.ok ? pRes.json() : Promise.resolve({ items: [] }),
       ]);
       cmsSettings = (sData.settings || {}) as CmsSettingsBundle;
       renderKarya((kData.items || []) as AdminKaryaRow[]);
       renderInfo((iData.items || []) as Array<Record<string, unknown>>);
       renderMarket((mData.items || []) as Array<Record<string, unknown>>);
       renderGaleri((gData.items || []) as Array<Record<string, unknown>>);
+      pendataanRows = (pData.items || []) as AdminPendataanRow[];
       hydrateFormsFromSettings();
       renderMembers();
+      renderPendataan();
     } catch {
       showToast('Gagal memuat data dari Cloudflare API.', true);
     }
@@ -571,6 +736,7 @@ export function initAdmin(): void {
   // Search filters inside Admin tabs
   galeriSearchInput?.addEventListener('input', renderGaleriStatic, { signal });
   memberSearchInput?.addEventListener('input', renderMembers, { signal });
+  pendataanSearchInput?.addEventListener('input', renderPendataan, { signal });
 
   // Delegated clicks for Karya / Info / Market / Galeri / Hide / Members
   root.addEventListener(
@@ -724,6 +890,47 @@ export function initAdmin(): void {
         if (res.ok) {
           showToast('Produk dihapus.');
           loadAll();
+        }
+        return;
+      }
+
+      const exportBtn = target.closest<HTMLButtonElement>('[data-export-csv]');
+      if (exportBtn) {
+        const variant = exportBtn.dataset.exportCsv;
+        const rows = variant === 'all' ? pendataanRows : getLatestPendataan(pendataanRows);
+        if (!rows.length) {
+          showToast('Belum ada data pendataan untuk diunduh.', true);
+          return;
+        }
+        const stamp = new Date().toISOString().slice(0, 10);
+        const name =
+          variant === 'all'
+            ? `pendataan-manaahel-3726-semua-${stamp}.csv`
+            : `pendataan-manaahel-3726-terbaru-${stamp}.csv`;
+        downloadPendataanCsv(rows, name);
+        showToast(`CSV berhasil diunduh (${rows.length} baris).`);
+        return;
+      }
+
+      const pendataanDelBtn = target.closest<HTMLButtonElement>('[data-pendataan-del]');
+      if (pendataanDelBtn) {
+        const id = pendataanDelBtn.dataset.pendataanDel || '';
+        if (mode === 'local') {
+          pendataanRows = pendataanRows.filter((r) => r.id !== id);
+          writeLocalJson(LOCAL_KEYS.pendataanLocal, pendataanRows);
+          showToast('Entri pendataan lokal dihapus.');
+          renderPendataan();
+          return;
+        }
+        const res = await fetch(`/api/admin/pendataan?id=${encodeURIComponent(id)}`, {
+          method: 'DELETE',
+        });
+        if (res.ok) {
+          pendataanRows = pendataanRows.filter((r) => r.id !== id);
+          renderPendataan();
+          showToast('Entri pendataan dihapus.');
+        } else {
+          showToast('Gagal menghapus entri pendataan.', true);
         }
         return;
       }

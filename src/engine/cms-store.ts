@@ -56,6 +56,8 @@ export interface CmsSettingsBundle {
 
 export const LOCAL_KEYS = {
   karyaPending: 'mnhl_karya_pending_v1',
+  karyaEditTokens: 'mnhl_karya_edit_tokens_v1',
+  pendataanLocal: 'mnhl_pendataan_local_v1',
   info: 'mnhl_admin_info_v1',
   market: 'mnhl_admin_market_v1',
   gallery: 'mnhl_admin_gallery_v1',

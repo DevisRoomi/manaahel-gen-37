@@ -8,6 +8,7 @@ import { destroyMarket, initMarket } from './market';
 import { destroyInfo, initInfo } from './info';
 import { destroyGallery, initGallery } from './gallery';
 import { destroyKarya, initKarya } from './karya';
+import { destroyPendataan, initPendataan } from './pendataan';
 import { destroyAdmin, initAdmin } from './admin';
 import { syncPublicCms } from './cms-sync';
 import { prefersReducedMotion } from './env';
@@ -27,6 +28,7 @@ export function cleanupPage(): void {
   destroyInfo();
   destroyGallery();
   destroyKarya();
+  destroyPendataan();
   destroyAdmin();
   ScrollTrigger.getAll().forEach((st) => st.kill());
   document.body.classList.remove('is-locked');
@@ -46,6 +48,7 @@ export function bootPage(options: { isFirstLoad?: boolean } = {}): void {
   initInfo();
   initGallery();
   initKarya();
+  initPendataan();
   initAdmin();
   void syncPublicCms();
 

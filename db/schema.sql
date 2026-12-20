@@ -17,7 +17,9 @@ CREATE TABLE IF NOT EXISTS karya_submissions (
   media_key TEXT,
   media_url TEXT,
   status TEXT NOT NULL DEFAULT 'approved' CHECK (status IN ('pending', 'approved', 'rejected')),
+  edit_token_hash TEXT,
   created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%SZ', 'now')),
+  updated_at TEXT,
   reviewed_at TEXT
 );
 
@@ -83,3 +85,21 @@ CREATE TABLE IF NOT EXISTS site_settings (
   value_json TEXT NOT NULL,
   updated_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%SZ', 'now'))
 );
+
+-- Native member re-registration submissions (/pendataan). Append-only; PII is admin-only.
+CREATE TABLE IF NOT EXISTS member_directory_updates (
+  id TEXT PRIMARY KEY,
+  member_name TEXT NOT NULL,
+  member_key TEXT NOT NULL,
+  asal_daerah TEXT NOT NULL,
+  domisili_sekarang TEXT,
+  kesibukan_kategori TEXT NOT NULL CHECK (kesibukan_kategori IN ('kuliah', 'kerja', 'usaha', 'pondok', 'gap_year', 'lainnya')),
+  kesibukan_detail TEXT NOT NULL,
+  kontak_wa TEXT,
+  sosmed TEXT,
+  catatan TEXT,
+  created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%SZ', 'now'))
+);
+
+CREATE INDEX IF NOT EXISTS idx_pendataan_member_key ON member_directory_updates (member_key);
+CREATE INDEX IF NOT EXISTS idx_pendataan_created ON member_directory_updates (created_at DESC);

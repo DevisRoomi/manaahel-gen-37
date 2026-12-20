@@ -2,28 +2,28 @@
 import Base from '../layouts/Base.astro';
 import Footer from '../components/Footer.astro';
 import { MARKET_PRODUCTS } from '../data/market';
-import { site } from '../data/site';
 ---
 
 <Base
-  title="Manaahel Market · Official Drops & Merchandise 3726"
-  description="Katalog lookbook resmi Manaahel Generation 3726: Boxy-Fit Oversize Tee, Sport Tumbler MTS Thirty Seven, dan Paket Bundling Stiker + Ganci Kufi."
+  title="Manaahel Market · Arsip Konsep Merchandise 3726"
+  description="Arsip konsep dan contoh desain merchandise Manaahel Generation 3726: Boxy-Fit Oversize Tee, Sport Tumbler MTS Thirty Seven, dan Paket Stiker + Ganci Kufi. Belum dibuka untuk pemesanan."
   headerMode="light"
 >
   <section class="market-page" data-market-root aria-labelledby="market-title">
     <div class="container">
       <div class="market-head" data-reveal="up">
         <div>
-          <p class="section-kicker tabular">MANAAHEL MARKET · OFFICIAL DROPS</p>
+          <p class="section-kicker tabular">MANAAHEL MARKET · ARSIP KONSEP 3726</p>
           <h1 id="market-title" class="market-head__title">
-            Koleksi resmi<br />Angkatan 37.
+            Arsip konsep<br />merchandise 37.
           </h1>
         </div>
 
         <div class="market-head__right">
           <p class="market-head__copy">
-            Merchandise edisi terbatas Manaahel Generation 3726 dan ruang etalase karya teman-teman.
-            Pilih item untuk melihat detail, varian, dan struk pemesanan langsung ke WhatsApp.
+            Kumpulan contoh desain &amp; mockup merchandise Manaahel Generation 3726. Saat ini
+            halaman ini hanya menampilkan <strong>arsip konsep</strong> — belum ada harga resmi dan
+            belum dibuka untuk pemesanan.
           </p>
 
           <div class="market-filters" role="group" aria-label="Filter kategori produk">
@@ -43,7 +43,7 @@ import { site } from '../data/site';
         </div>
       </div>
 
-      {/* Editorial Lookbook Showcase (Trylook + Kicklab Swatch Switcher) */}
+      {/* Editorial Lookbook Concept Showcase (with colorway swatch switcher) */}
       <div class="lookbook-grid">
         {
           MARKET_PRODUCTS.map((item, idx) => {
@@ -68,7 +68,7 @@ import { site } from '../data/site';
                   <button
                     type="button"
                     class="lookbook-card__media"
-                    aria-label={`Buka detail ${item.title}`}
+                    aria-label={`Lihat konsep ${item.title}`}
                     data-open-product={item.slug}
                   >
                     <img
@@ -92,7 +92,9 @@ import { site } from '../data/site';
                     <span class="lookbook-card__code tabular">
                       {item.code} · {item.categoryLabel}
                     </span>
-                    <span class="lookbook-card__price tabular">{item.priceLabel}</span>
+                    <span class="lookbook-card__price lookbook-card__price--concept tabular">
+                      {item.statusLabel}
+                    </span>
                   </div>
 
                   <h2 class="lookbook-card__title">{item.title}</h2>
@@ -107,7 +109,7 @@ import { site } from '../data/site';
 
                   <div class="lookbook-card__foot">
                     {item.colorways.length > 1 ? (
-                      <div class="swatch-row" role="group" aria-label={`Pilihan warna ${item.title}`}>
+                      <div class="swatch-row" role="group" aria-label={`Pilihan warna konsep ${item.title}`}>
                         {item.colorways.map((cw, cIdx) => (
                           <button
                             type="button"
@@ -130,7 +132,7 @@ import { site } from '../data/site';
                       class="lookbook-card__action u-draw"
                       data-open-product={item.slug}
                     >
-                      Detail & Pesan →
+                      Lihat Konsep →
                     </button>
                   </div>
                 </div>
@@ -140,29 +142,24 @@ import { site } from '../data/site';
         }
       </div>
 
-      {/* Community Seller Callout */}
+      {/* Community Concept Callout */}
       <aside class="market-callout" data-reveal="up">
         <div>
-          <p class="section-kicker tabular">ETALASE ANGGOTA</p>
-          <h2 class="market-callout__title">Punya usaha atau produk karya anak Manaahel?</h2>
+          <p class="section-kicker tabular">ETALASE KONSEP ANGGOTA</p>
+          <h2 class="market-callout__title">Punya ide desain atau karya kreatif Angkatan 37?</h2>
           <p class="market-callout__copy">
-            Manaahel Market terbuka untuk memajang usaha, jasa desain, buku, atau merchandise karya
-            sesama Angkatan 37 secara gratis.
+            Bagikan konsep visual, poster, desain kaos, atau karya digitalmu di Ruang Karya agar
+            tersimpan rapi sebagai arsip bersama Manaahel Generation 3726.
           </p>
         </div>
-        <a
-          href={site.socials.instagram}
-          target="_blank"
-          rel="noopener noreferrer"
-          class="stub-page__btn"
-        >
-          Hubungi @manaahelofficial ↗
+        <a href="/karya" class="stub-page__btn">
+          Buka Ruang Karya →
         </a>
       </aside>
     </div>
   </section>
 
-  {/* Slide-Out Lookbook Order Drawer + Live Thermal Receipt Monospace (Trylook + Fitslip) */}
+  {/* Slide-Out Concept Detail Drawer (NO price / NO ordering / NO WhatsApp CTA) */}
   <div class="drawer-backdrop" data-drawer-backdrop aria-hidden="true"></div>
   <aside
     id="market-drawer"
@@ -176,7 +173,7 @@ import { site } from '../data/site';
   >
     <div class="market-drawer__head">
       <span class="market-drawer__code tabular" data-drawer-code>MNHL-01</span>
-      <button type="button" class="market-drawer__close" data-drawer-close aria-label="Tutup detail produk">
+      <button type="button" class="market-drawer__close" data-drawer-close aria-label="Tutup detail konsep">
         Tutup ✕
       </button>
     </div>
@@ -186,50 +183,31 @@ import { site } from '../data/site';
         <img src="/media/market/tee-white-1200.webp" alt="" width="800" height="800" data-drawer-img />
       </div>
 
-      <p class="market-drawer__badge tabular" data-drawer-badge>Official Drop</p>
-      <h2 id="drawer-product-title" class="market-drawer__title" data-drawer-title>Produk</h2>
-      <p class="market-drawer__price tabular" data-drawer-price>Rp 0</p>
+      <p class="market-drawer__badge tabular" data-drawer-badge>Arsip Konsep 3726</p>
+      <h2 id="drawer-product-title" class="market-drawer__title" data-drawer-title>Produk Konsep</h2>
+      <p class="market-drawer__price market-drawer__price--concept tabular" data-drawer-status>
+        Belum Ready · Contoh
+      </p>
       <p class="market-drawer__desc" data-drawer-desc></p>
 
       <ul class="market-drawer__specs" data-drawer-specs></ul>
 
       <div class="market-drawer__group" data-drawer-colors-wrap>
-        <p class="market-drawer__label">Warna / Edisi</p>
+        <p class="market-drawer__label">Varian Warna Konsep</p>
         <div class="variant-pills" data-drawer-colors></div>
       </div>
 
       <div class="market-drawer__group">
-        <p class="market-drawer__label">Ukuran / Paket</p>
+        <p class="market-drawer__label">Rencana Ukuran / Isi Paket</p>
         <div class="variant-pills" data-drawer-sizes></div>
       </div>
 
-      <div class="market-drawer__group market-drawer__qty-row">
-        <span class="market-drawer__label">Jumlah</span>
-        <div class="qty-stepper">
-          <button type="button" data-qty-dec aria-label="Kurangi jumlah">−</button>
-          <span class="tabular" data-qty-val>1</span>
-          <button type="button" data-qty-inc aria-label="Tambah jumlah">+</button>
-        </div>
-      </div>
-
-      {/* Fitslip-inspired Monospace Thermal Receipt Slip */}
-      <div class="thermal-slip" aria-label="Ringkasan struk pesanan">
-        <pre class="thermal-slip__pre tabular" data-thermal-receipt></pre>
-      </div>
-
-      <div class="market-drawer__actions">
-        <a
-          href="#"
-          target="_blank"
-          rel="noopener noreferrer"
-          class="market-drawer__wa"
-          data-order-wa
-        >
-          Pesan via WhatsApp ↗
-        </a>
-        <button type="button" class="market-drawer__copy" data-order-copy>
-          Salin struk
-        </button>
+      <div class="market-drawer__concept-note" role="note">
+        <p class="market-drawer__concept-title tabular">STATUS: BELUM DIBUKA</p>
+        <p class="market-drawer__concept-text">
+          Item ini merupakan bagian dari <strong>Arsip Konsep 3726</strong> — hanya ditampilkan
+          sebagai contoh desain. Belum memiliki harga resmi dan belum membuka pemesanan.
+        </p>
       </div>
     </div>
   </aside>

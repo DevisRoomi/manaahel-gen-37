@@ -27,7 +27,7 @@ const INITIAL_BATCH = 24;
 ---
 
 <Base
-  title="Galeri Pilihan · 151 Momen Khusus Angkatan 37 Manaahel 3726"
+  title={`Galeri Pilihan · ${GALLERY_PHOTOS.length} Momen Khusus Angkatan 37 Manaahel 3726`}
   description={`Kurasi ${GALLERY_PHOTOS.length} foto pilihan murni Angkatan 37 Manaahel Generation dari Ma'had Al-Furqon Al-Islami, dengan Continuous Horizontal Camera Rail khusus foto bersama 1 angkatan, Exhibition Wall 4 kolom, Archive Index, dan Darkroom.`}
   headerMode="dark"
 >
@@ -139,7 +139,7 @@ const INITIAL_BATCH = 24;
                     data-chapter={slot.chapter}
                   >
                     {
-                      slot.resolvedPlates.map((plate, pIdx) => {
+                      slot.resolvedPlates.map((plate) => {
                         const isBg = plate.plane === 'bg';
                         const ratioMap: Record<string, string> = {
                           '16/9': '16 / 9',
@@ -170,7 +170,7 @@ const INITIAL_BATCH = 24;
                                 src={plate.hero ? plate.photo.src : plate.photo.srcThumb}
                                 width={plate.photo.width}
                                 height={plate.photo.height}
-                                loading={slotIdx < 3 && pIdx === 0 ? 'eager' : 'lazy'}
+                                loading={slotIdx < 6 ? 'eager' : 'lazy'}
                                 decoding="async"
                                 alt={`${plate.photo.title} · ${plate.photo.location}`}
                                 data-rail-img
@@ -242,7 +242,7 @@ const INITIAL_BATCH = 24;
     </div>
 
     {/* =========================================================================
-        BABAK 02: STAGGERED 4-COL CHAMFERED ARCHIVE WALL (ALL 151 PHOTOS)
+        BABAK 02: STAGGERED 4-COL CHAMFERED ARCHIVE WALL (ALL CURATED PHOTOS)
         ========================================================================= */}
     <div class="galeri-archive-surface" id="arsip-lengkap">
       <div class="container galeri-archive-section">

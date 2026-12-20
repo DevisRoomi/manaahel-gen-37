@@ -1,0 +1,195 @@
+---
+import Base from '../layouts/Base.astro';
+import Footer from '../components/Footer.astro';
+import { MEMBERS } from '../data/members';
+---
+
+<Base
+  title="Pendataan Ulang Anggota · Manaahel Generation 3726"
+  description="Formulir resmi pendataan ulang 203 anggota Angkatan 37 Manaahel Generation: nama, asal daerah, domisili, dan kesibukan saat ini."
+  headerMode="light"
+>
+  <section class="pendataan-page" data-pendataan-root aria-labelledby="pendataan-title">
+    <div class="container">
+      <div class="pendataan-grid">
+        <div class="pendataan-intro" data-reveal="up">
+          <p class="section-kicker tabular">PENDATAAN ULANG · ANGKATAN 37</p>
+          <h1 id="pendataan-title" class="pendataan-intro__title">
+            Kabar terbaru<br />anak Manaahel.
+          </h1>
+          <p class="pendataan-intro__copy">
+            Bantu perbarui direktori Angkatan 37 supaya silaturahmi, info kampus, dan kolaborasi
+            ke depan tetap nyambung. Cukup butuh sekitar <strong>1 menit</strong> — tanpa login.
+          </p>
+
+          <div class="pendataan-progress" aria-live="polite">
+            <div class="pendataan-progress__top">
+              <span class="pendataan-progress__label tabular">PROGRES PENDATAAN</span>
+              <span class="pendataan-progress__val tabular" data-pendataan-count>
+                Memuat data... / {MEMBERS.length}
+              </span>
+            </div>
+            <div class="pendataan-progress__track" role="progressbar" aria-valuemin="0" aria-valuemax={MEMBERS.length} aria-valuenow="0" data-pendataan-bar-wrap>
+              <div class="pendataan-progress__fill" data-pendataan-bar style="width: 0%"></div>
+            </div>
+            <p class="pendataan-progress__hint" data-pendataan-sub>
+              Terhubung dengan daftar resmi {MEMBERS.length} anggota Manaahel 3726.
+            </p>
+          </div>
+
+          <aside class="pendataan-privacy">
+            <p class="pendataan-privacy__title tabular">PRIVASI TERJAGA</p>
+            <p class="pendataan-privacy__copy">
+              Nomor WhatsApp, sosmed, dan rincian pendataanmu <strong>tidak ditampilkan ke publik</strong>.
+              Data hanya dapat diakses dan diekspor oleh pengurus inti di Studio Admin untuk
+              keperluan pendataan angkatan.
+            </p>
+          </aside>
+        </div>
+
+        <div class="pendataan-card" data-reveal="up">
+          <form class="karya-form pendataan-form" data-pendataan-form novalidate>
+            {/* Silent anti-spam honeypot */}
+            <div class="sr-only" aria-hidden="true">
+              <label for="pendataan-website-hp">Jangan isi kolom ini</label>
+              <input id="pendataan-website-hp" name="website" type="text" tabindex="-1" autocomplete="off" />
+            </div>
+
+            <div class="karya-field">
+              <label for="pendataan-nama">1. Nama Lengkap *</label>
+              <input
+                id="pendataan-nama"
+                name="memberName"
+                type="text"
+                list="pendataan-members-datalist"
+                placeholder="Ketik atau pilih namamu..."
+                required
+                maxlength="100"
+                autocomplete="name"
+                data-pendataan-name-input
+              />
+              <datalist id="pendataan-members-datalist">
+                {MEMBERS.map((name) => <option value={name} />)}
+              </datalist>
+              <p class="karya-field__hint" data-pendataan-name-hint>
+                Pilih dari saran agar cocok dengan daftar resmi angkatan (tetap bisa ketik manual jika ada perbedaan ejaan).
+              </p>
+            </div>
+
+            <div class="pendataan-row-2">
+              <div class="karya-field">
+                <label for="pendataan-asal">2. Asal Daerah *</label>
+                <input
+                  id="pendataan-asal"
+                  name="asalDaerah"
+                  type="text"
+                  placeholder="Contoh: Sidayu, Gresik / Makassar"
+                  required
+                  maxlength="120"
+                />
+              </div>
+
+              <div class="karya-field">
+                <label for="pendataan-domisili">Domisili Sekarang (Opsional)</label>
+                <input
+                  id="pendataan-domisili"
+                  name="domisiliSekarang"
+                  type="text"
+                  placeholder="Isi jika berbeda dari asal"
+                  maxlength="120"
+                />
+              </div>
+            </div>
+
+            <div class="karya-field">
+              <label for="pendataan-kategori">3. Kesibukan Saat Ini *</label>
+              <select id="pendataan-kategori" name="kesibukanKategori" required>
+                <option value="kuliah">Kuliah / Studi Lanjut</option>
+                <option value="pondok">Khidmah / Mengajar / Pondok</option>
+                <option value="kerja">Bekerja</option>
+                <option value="usaha">Wirausaha / Freelance</option>
+                <option value="gap_year">Persiapan / Gap Year</option>
+                <option value="lainnya">Lainnya</option>
+              </select>
+            </div>
+
+            <div class="karya-field">
+              <label for="pendataan-detail">Detail Kesibukan Saat Ini *</label>
+              <input
+                id="pendataan-detail"
+                name="kesibukanDetail"
+                type="text"
+                placeholder="Contoh: LIPIA Jakarta · I'dad Lughoh / UI · Teknik Sipil / Staf IT"
+                required
+                maxlength="240"
+              />
+              <p class="karya-field__hint">
+                Sebutkan kampus &amp; jurusan, pondok/tempat khidmah, tempat kerja, atau bidang usahamu.
+              </p>
+            </div>
+
+            <div class="pendataan-row-2">
+              <div class="karya-field">
+                <label for="pendataan-wa">4. No. WhatsApp (Opsional)</label>
+                <input
+                  id="pendataan-wa"
+                  name="kontakWa"
+                  type="tel"
+                  placeholder="08xxxxxxxxxx"
+                  maxlength="32"
+                  autocomplete="tel"
+                />
+              </div>
+
+              <div class="karya-field">
+                <label for="pendataan-sosmed">Instagram / LinkedIn (Opsional)</label>
+                <input
+                  id="pendataan-sosmed"
+                  name="sosmed"
+                  type="text"
+                  placeholder="@username atau link profil"
+                  maxlength="100"
+                />
+              </div>
+            </div>
+
+            <div class="karya-field">
+              <label for="pendataan-catatan">5. Pesan / Saran untuk Angkatan (Opsional)</label>
+              <textarea
+                id="pendataan-catatan"
+                name="catatan"
+                rows="3"
+                placeholder="Ide kegiatan, info loker/beasiswa, koreksi ejaan nama, atau salam untuk kawan-kawan..."
+                maxlength="500"
+              ></textarea>
+            </div>
+
+            <p class="karya-form__status" data-pendataan-status role="status" aria-live="polite"></p>
+
+            <button type="submit" class="market-drawer__wa karya-form__submit" data-pendataan-submit>
+              Kirim Pendataan →
+            </button>
+          </form>
+
+          <div class="pendataan-done" data-pendataan-done hidden role="status" aria-live="polite">
+            <p class="karya-receipt__kicker tabular">TERSIMPAN · JAZAKALLAHU KHAIRAN</p>
+            <h2 class="pendataan-done__title">Data kamu sudah masuk!</h2>
+            <p class="pendataan-done__copy" data-pendataan-done-summary></p>
+            <p class="pendataan-done__note" data-pendataan-done-note>
+              Terima kasih sudah ikut merapikan data Angkatan 37. Kalau ada pembaruan di kemudian
+              hari, cukup kirim ulang dari halaman ini — pengurus akan memakai kiriman terbaru.
+            </p>
+            <div class="pendataan-done__actions">
+              <button type="button" class="stub-page__btn" data-pendataan-again>
+                Kirim Ulang / Data Lain
+              </button>
+              <a href="/" class="announce-card__sec u-draw">← Kembali ke Beranda</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <Footer />
+</Base>

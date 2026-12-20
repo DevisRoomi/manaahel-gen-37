@@ -3,8 +3,19 @@ import {
   fetchPublicCmsSettings,
   fetchPublicList,
   LOCAL_KEYS,
+  readLocalJson,
   type CmsSettingsBundle,
 } from './cms-store';
+
+const dynamicKaryaMap = new Map<string, KaryaItem>();
+
+export function getDynamicKaryaById(id: string): KaryaItem | undefined {
+  return dynamicKaryaMap.get(id);
+}
+
+export function isDynamicKaryaId(id: string): boolean {
+  return dynamicKaryaMap.has(id);
+}
 
 function esc(text: string): string {
   return String(text || '')
@@ -225,30 +236,45 @@ async function hydrateMarketPage(settings: CmsSettingsBundle): Promise<void> {
     article.dataset.category = String(it.category || 'apparel');
     article.dataset.cmsInjected = 'market';
     const title = String(it.name || '');
-    const price = String(it.price_label || it.priceLabel || '');
-    const waHref = `https://api.whatsapp.com/send?text=${encodeURIComponent(`Assalamu'alaikum, saya tertarik dengan produk Manaahel Market: ${title} (${price}).`)}`;
+    const statusLabel = String(it.price_label || it.priceLabel || 'Belum Ready · Contoh');
     article.innerHTML = `
       <div class="lookbook-card__media-wrap">
-        <a href="${esc(waHref)}" target="_blank" rel="noopener noreferrer" class="lookbook-card__media" aria-label="Pesan ${esc(title)} via WhatsApp">
+        <div class="lookbook-card__media" aria-hidden="true">
           <img src="${esc(imgUrl)}" alt="${esc(title)}" class="lookbook-card__img" loading="lazy" />
-        </a>
-        <span class="lookbook-card__badge tabular">${esc(String(it.badge || 'Official Drop'))}</span>
+        </div>
+        <span class="lookbook-card__badge tabular">${esc(String(it.badge || 'Arsip Konsep 3726'))}</span>
       </div>
       <div class="lookbook-card__body">
         <div class="lookbook-card__top">
           <span class="lookbook-card__code tabular">${esc(String(it.code || 'MNHL'))}</span>
-          <span class="lookbook-card__price tabular">${esc(price)}</span>
+          <span class="lookbook-card__price lookbook-card__price--concept tabular">${esc(statusLabel)}</span>
         </div>
         <h2 class="lookbook-card__title">${esc(title)}</h2>
         <p class="lookbook-card__sub">${esc(String(it.description || ''))}</p>
-        <div class="lookbook-card__foot">
-          <a href="${esc(waHref)}" target="_blank" rel="noopener noreferrer" class="zoom-pill is-active">Tanya via WhatsApp ↗</a>
-        </div>
       </div>
     `;
     frag.appendChild(article);
   });
   grid.appendChild(frag);
+}
+
+/**
+ * Ensures ONLY the first visible card in /karya spans full width as the editorial featured showcase
+ * so dynamically prepended D1 submissions never leave an empty right-hand column on desktop.
+ */
+export function syncKaryaFeaturedLayout(grid: HTMLElement | null): void {
+  if (!grid) return;
+  const cards = Array.from(grid.querySelectorAll<HTMLElement>('[data-karya-card]'));
+  let promoted = false;
+  cards.forEach((card) => {
+    const isVisible = !card.hidden;
+    if (isVisible && !promoted) {
+      card.classList.add('karya-card--featured');
+      promoted = true;
+    } else {
+      card.classList.remove('karya-card--featured');
+    }
+  });
 }
 
 async function hydrateKaryaPage(settings: CmsSettingsBundle): Promise<void> {
@@ -262,9 +288,14 @@ async function hydrateKaryaPage(settings: CmsSettingsBundle): Promise<void> {
 
   const dyn = await fetchPublicList<Record<string, unknown>>('/api/karya', LOCAL_KEYS.karyaPending);
   const approved = dyn.filter((k) => !k.status || k.status === 'approved');
-  if (!approved.length) return;
+  if (!approved.length) {
+    syncKaryaFeaturedLayout(grid);
+    return;
+  }
 
   grid.querySelectorAll('[data-cms-injected]').forEach((n) => n.remove());
+  dynamicKaryaMap.clear();
+  const editTokens = readLocalJson<Record<string, string>>(LOCAL_KEYS.karyaEditTokens, {});
   const frag = document.createDocumentFragment();
   approved.forEach((w) => {
     const extUrl = safeUrl(String(w.external_url || w.externalUrl || ''));
@@ -279,9 +310,12 @@ async function hydrateKaryaPage(settings: CmsSettingsBundle): Promise<void> {
     const story = String(w.body || '');
     const linkMeta = detectExternalLinkMeta(extUrl, cat);
     const createdYear = String(w.created_at || '2026').slice(0, 4) || '2026';
+    const isBook = cat === 'buku';
+    const workId = String(w.id || `dyn-${Date.now()}`);
+    const canEdit = Boolean(editTokens[workId]);
 
     const workItem: KaryaItem = {
-      id: String(w.id || `dyn-${Date.now()}`),
+      id: workId,
       title,
       creator,
       category: cat,
@@ -291,14 +325,16 @@ async function hydrateKaryaPage(settings: CmsSettingsBundle): Promise<void> {
       story,
       image: imgUrl,
       imageMobile: imgUrl,
-      aspect: 'landscape',
+      aspect: isBook && !imgUrl ? 'portrait' : 'landscape',
       externalUrl: extUrl || undefined,
       externalLabel: extUrl ? linkMeta.label : undefined,
     };
+    dynamicKaryaMap.set(workId, workItem);
 
     const article = document.createElement('article');
-    article.className = 'karya-card';
+    article.className = `karya-card${isBook ? ' karya-card--book' : ''}`;
     article.dataset.karyaCard = '';
+    article.dataset.karyaId = workId;
     article.dataset.category = cat;
     article.dataset.cmsInjected = 'karya';
 
@@ -335,9 +371,16 @@ async function hydrateKaryaPage(settings: CmsSettingsBundle): Promise<void> {
         <p class="karya-card__creator">Oleh ${esc(creator)}</p>
         <p class="karya-card__summary">${esc(summary)}</p>
         <div class="karya-card__foot karya-card__foot--split">
-          <button type="button" class="lookbook-card__action u-draw" data-open-dyn-work>
-            ${ytId ? 'Putar & detail →' : 'Buka detail →'}
-          </button>
+          <div class="karya-card__foot-left">
+            <button type="button" class="lookbook-card__action u-draw" data-open-dyn-work>
+              ${ytId ? 'Putar & detail →' : 'Buka detail →'}
+            </button>
+            ${
+              canEdit
+                ? `<button type="button" class="karya-card__edit-inline u-draw" data-edit-dyn-work>Edit ✎</button>`
+                : ''
+            }
+          </div>
           ${
             extUrl
               ? `<a href="${esc(extUrl)}" target="_blank" rel="noopener noreferrer" class="karya-card__ext u-draw">${esc(linkMeta.label)} ↗</a>`
@@ -347,6 +390,21 @@ async function hydrateKaryaPage(settings: CmsSettingsBundle): Promise<void> {
       </div>
     `;
 
+    // Detect real cover orientation so tall portrait covers sit in a book plinth
+    // while wide/landscape book covers fill the frame cleanly without shrinking to 300px.
+    const imgEl = article.querySelector<HTMLImageElement>('.karya-card__img');
+    if (imgEl) {
+      const applyOrientation = () => {
+        if (!imgEl.naturalWidth) return;
+        const isPortrait = imgEl.naturalHeight > imgEl.naturalWidth * 1.04;
+        article.classList.toggle('karya-card--portrait', isPortrait);
+        article.classList.toggle('karya-card--landscape', !isPortrait);
+        workItem.aspect = isPortrait ? 'portrait' : 'landscape';
+      };
+      if (imgEl.complete) applyOrientation();
+      else imgEl.addEventListener('load', applyOrientation, { once: true });
+    }
+
     article.querySelectorAll<HTMLElement>('[data-open-dyn-work]').forEach((btn) => {
       btn.addEventListener('click', () => {
         document.dispatchEvent(
@@ -355,9 +413,30 @@ async function hydrateKaryaPage(settings: CmsSettingsBundle): Promise<void> {
       });
     });
 
+    article.querySelector<HTMLElement>('[data-edit-dyn-work]')?.addEventListener('click', (ev) => {
+      document.dispatchEvent(
+        new CustomEvent('mnhl:edit-karya', {
+          detail: { work: workItem, token: editTokens[workId], trigger: ev.currentTarget as HTMLElement },
+        })
+      );
+    });
+
     frag.appendChild(article);
   });
   grid.prepend(frag);
+  syncKaryaFeaturedLayout(grid);
+
+  const countEl = document.querySelector<HTMLElement>('[data-karya-count]');
+  const activeFilter =
+    document.querySelector<HTMLButtonElement>('[data-karya-filter].is-active')?.dataset
+      .karyaFilter || 'all';
+  if (countEl) {
+    const visible = Array.from(grid.querySelectorAll<HTMLElement>('[data-karya-card]')).filter(
+      (c) => !c.hidden
+    ).length;
+    countEl.textContent = `${visible} karya ${activeFilter === 'all' ? 'tayang' : 'ditemukan'}`;
+  }
+  document.dispatchEvent(new CustomEvent('mnhl:karya-hydrated'));
 }
 
 async function hydrateGalleryPage(settings: CmsSettingsBundle): Promise<void> {

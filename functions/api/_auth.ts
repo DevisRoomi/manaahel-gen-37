@@ -53,9 +53,19 @@ function toHex(buf: ArrayBuffer): string {
     .join('');
 }
 
-async function sha256Hex(text: string): Promise<string> {
+export async function sha256Hex(text: string): Promise<string> {
   const hash = await crypto.subtle.digest('SHA-256', encoder.encode(text));
   return toHex(hash);
+}
+
+/**
+ * Generates a 128-bit URL-safe hex secret token for passwordless self-editing.
+ * Callers must store only `await sha256Hex(token)` in the database.
+ */
+export function generateEditToken(): string {
+  const bytes = new Uint8Array(16);
+  crypto.getRandomValues(bytes);
+  return toHex(bytes.buffer);
 }
 
 async function hmacSign(secret: string, payload: string): Promise<string> {
@@ -70,7 +80,7 @@ async function hmacSign(secret: string, payload: string): Promise<string> {
   return toHex(sig);
 }
 
-function constantTimeEqual(a: string, b: string): boolean {
+export function constantTimeEqual(a: string, b: string): boolean {
   if (a.length !== b.length) return false;
   let diff = 0;
   for (let i = 0; i < a.length; i++) {

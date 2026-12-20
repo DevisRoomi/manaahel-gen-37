@@ -8,7 +8,11 @@ export const onRequestGet: PagesFunction = async ({ request, env }) => {
     return jsonResponse({ items: [], hasDb: false });
   }
   const { results } = await env.DB.prepare(
-    `SELECT * FROM karya_submissions ORDER BY CASE status WHEN 'pending' THEN 0 WHEN 'approved' THEN 1 ELSE 2 END, created_at DESC LIMIT 200`
+    `SELECT id, code, title, author_name, category, category_label, summary, body, external_url, media_key, media_url, status, created_at, updated_at, reviewed_at,
+            CASE WHEN edit_token_hash IS NOT NULL AND edit_token_hash != '' THEN 1 ELSE 0 END AS has_edit_token
+     FROM karya_submissions
+     ORDER BY CASE status WHEN 'pending' THEN 0 WHEN 'approved' THEN 1 ELSE 2 END, created_at DESC
+     LIMIT 200`
   ).all();
   return jsonResponse({ items: results, hasDb: true });
 };

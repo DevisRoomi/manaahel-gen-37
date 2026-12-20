@@ -14,13 +14,11 @@ export interface MarketProduct {
   badge: string;
   title: string;
   subtitle: string;
-  price: number;
-  priceLabel: string;
+  statusLabel: string;
   description: string;
   specs: readonly string[];
   sizes: readonly string[];
   colorways: readonly MarketColorway[];
-  waPrompt: string;
 }
 
 export const MARKET_PRODUCTS: readonly MarketProduct[] = [
@@ -29,17 +27,16 @@ export const MARKET_PRODUCTS: readonly MarketProduct[] = [
     slug: 'boxy-tee-manaahel-3726',
     category: 'apparel',
     categoryLabel: 'Apparel',
-    badge: 'Pre-Order · Official Drop',
+    badge: 'Arsip Konsep 3726',
     title: 'Boxy-Fit Oversize Tee 3726',
-    subtitle: 'Potongan boxy heavyweight dengan logo Kufi Manaahel minimalis.',
-    price: 135000,
-    priceLabel: 'Rp 135.000',
+    subtitle: 'Contoh konsep potongan boxy heavyweight dengan logo Kufi Manaahel minimalis.',
+    statusLabel: 'Belum Ready · Contoh',
     description:
-      'Kaos potongan boxy-fit modern berbahan katun combed heavyweight yang jatuh rapi. Hadir dalam dua pilihan warna esensial (Putih Kertas & Hitam Obsidian) dengan cetakan logo kaligrafi Kufi Manaahel yang bersih dan tenang.',
+      'Konsep kaos potongan boxy-fit modern berbahan katun combed heavyweight. Direncanakan dalam dua pilihan warna esensial (Putih Kertas & Hitam Obsidian) dengan cetakan logo kaligrafi Kufi Manaahel. Saat ini masih berupa arsip desain dan belum dibuka untuk pemesanan.',
     specs: [
-      'Cotton Combed 24s Heavyweight · Potongan Boxy Oversize',
-      'Sablon presisi logo Kufi Manaahel & detail 3726',
-      'Tersedia varian Putih Kertas dan Hitam Obsidian',
+      'Rencana bahan: Cotton Combed 24s Heavyweight · Boxy Oversize',
+      'Desain sablon logo Kufi Manaahel & detail 3726',
+      'Opsi warna konsep: Putih Kertas dan Hitam Obsidian',
     ],
     sizes: ['S', 'M', 'L', 'XL', 'XXL'],
     colorways: [
@@ -58,24 +55,22 @@ export const MARKET_PRODUCTS: readonly MarketProduct[] = [
         imageMobile: '/media/market/tee-black-720.webp',
       },
     ],
-    waPrompt: 'Halo Admin Manaahel Market, saya ingin memesan Boxy-Fit Oversize Tee 3726.',
   },
   {
     code: 'MNHL-02',
     slug: 'tumbler-mts-thirty-seven',
     category: 'drinkware',
     categoryLabel: 'Drinkware',
-    badge: 'Edisi Khusus 37',
+    badge: 'Arsip Konsep 3726',
     title: 'Sport Tumbler MTS Thirty Seven',
-    subtitle: 'Botol matte black berbalut grafis vertikal ikonik MTS Thirty Seven · Manaahel.',
-    price: 85000,
-    priceLabel: 'Rp 85.000',
+    subtitle: 'Contoh konsep botol matte black dengan grafis vertikal MTS Thirty Seven · Manaahel.',
+    statusLabel: 'Belum Ready · Contoh',
     description:
-      'Tumbler harian berwarna hitam doff dengan tutup kait praktis dan desain grafis vertikal khas Angkatan 37 (MTS Thirty Seven · Manaahel). Ringan dibawa kuliah, safar, maupun aktivitas harian.',
+      'Konsep tumbler harian berwarna hitam doff dengan tutup kait praktis dan desain grafis vertikal khas Angkatan 37 (MTS Thirty Seven · Manaahel). Saat ini masih berupa visual contoh dan belum tersedia untuk pemesanan.',
     specs: [
-      'Body aluminium/stainless finishing matte black',
-      'Grafis tajam vertikal MTS Thirty Seven · Manaahel',
-      'Tutup sport loop anti-bocor mudah digantung di tas',
+      'Rencana material: aluminium/stainless finishing matte black',
+      'Grafis vertikal MTS Thirty Seven · Manaahel',
+      'Tutup sport loop praktis untuk aktivitas harian',
     ],
     sizes: ['600 ml', '750 ml'],
     colorways: [
@@ -87,35 +82,32 @@ export const MARKET_PRODUCTS: readonly MarketProduct[] = [
         imageMobile: '/media/market/tumbler-mts37-720.webp',
       },
     ],
-    waPrompt: 'Halo Admin Manaahel Market, saya ingin memesan Sport Tumbler MTS Thirty Seven.',
   },
   {
     code: 'MNHL-03',
     slug: 'paket-stiker-ganci-manaahel',
     category: 'bundling',
     categoryLabel: 'Bundling',
-    badge: 'Dijual Satu Paket',
+    badge: 'Arsip Konsep 3726',
     title: 'Paket Stiker Vinyl + Ganci Kufi',
-    subtitle: 'Satu paket berisi 3 stiker die-cut tahan air dan 1 gantungan kunci akrilik logo Manaahel.',
-    price: 35000,
-    priceLabel: 'Rp 35.000',
+    subtitle: 'Contoh konsep paket 3 stiker die-cut dan 1 gantungan kunci akrilik logo Manaahel.',
+    statusLabel: 'Belum Ready · Contoh',
     description:
-      'Koleksi aksesori resmi Manaahel Generation 3726 yang dijual dalam satu paket hemat: tiga stiker die-cut vinyl laminasi matte (MNHL., lockup Manaahel Generation, badge 3726) dipadukan dengan gantungan kunci akrilik tebal berlogo kaligrafi Kufi.',
+      'Konsep aksesori Angkatan 3726 yang dirancang sebagai satu paket: tiga stiker die-cut vinyl laminasi matte (MNHL., lockup Manaahel Generation, badge 3726) bersama gantungan kunci akrilik logo kaligrafi Kufi. Belum dibuka untuk produksi maupun pemesanan.',
     specs: [
-      'Bundling wajib 1 paket: 3 Stiker Vinyl Die-Cut + 1 Ganci Akrilik',
-      'Stiker anti-air cocok untuk laptop, tumbler, & buku catatan',
-      'Gantungan kunci akrilik bening-obsidian dengan kait metal silver',
+      'Konsep 1 paket: 3 Stiker Vinyl Die-Cut + 1 Ganci Akrilik',
+      'Cocok untuk laptop, tumbler, & buku catatan',
+      'Gantungan kunci akrilik bening-obsidian kait metal silver',
     ],
     sizes: ['1 Paket (3 Stiker + 1 Ganci)'],
     colorways: [
       {
         id: 'edition-3726',
-        label: 'Edisi Resmi 3726',
+        label: 'Edisi Konsep 3726',
         swatch: '#132957',
         image: '/media/market/bundle-stiker-ganci-1200.webp',
         imageMobile: '/media/market/bundle-stiker-ganci-720.webp',
       },
     ],
-    waPrompt: 'Halo Admin Manaahel Market, saya ingin memesan Paket Bundling Stiker + Ganci Manaahel.',
   },
 ];
